@@ -1,0 +1,25 @@
+{
+  "name": "business-dialer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Business Dialer — sales dialer and CRM on Vonage Business Communications (React + Express + MySQL 8)",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -n api,web -c blue,green \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "start": "npm --prefix server start",
+    "build": "npm --prefix client run build",
+    "db:migrate": "npm --prefix server run db:migrate",
+    "db:seed": "npm --prefix server run db:seed",
+    "db:seed:demo": "npm --prefix server run db:seed:demo",
+    "db:reset": "npm --prefix server run db:reset",
+    "create-admin": "npm --prefix server run create-admin",
+    "test": "npm --prefix server test && npm --prefix client test",
+    "docs:schema": "node scripts/generate-db-docs.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  }
+}

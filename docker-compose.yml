@@ -1,0 +1,50 @@
+# Optional Docker setup (not required for local development).
+#   cp server/.env.example server/.env   # then set secrets
+#   docker compose up --build            # app on http://localhost:8080
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: business_dialer
+      MYSQL_USER: dialer
+      MYSQL_PASSWORD: ${DB_PASSWORD:-dialer_dev_pw}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev_pw}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--default-time-zone=+00:00"]
+    volumes: ["mysql_data:/var/lib/mysql"]
+    ports: ["3307:3306"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root_dev_pw}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  server:
+    build: ./server
+    restart: unless-stopped
+    env_file: ./server/.env
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: business_dialer
+      DB_USER: dialer
+      DB_PASSWORD: ${DB_PASSWORD:-dialer_dev_pw}
+      DB_ALLOW_PUBLIC_KEY_RETRIEVAL: "true"   # private Docker network; use DB_SSL=true for remote databases
+      CLIENT_URL: http://localhost:8080
+      CORS_ORIGINS: http://localhost:8080
+      ALLOW_DEMO_SEED: ${ALLOW_DEMO_SEED:-true}
+      TRUST_PROXY: "true"
+    depends_on:
+      mysql: { condition: service_healthy }
+    volumes: ["uploads:/app/uploads"]
+
+  client:
+    build: ./client
+    restart: unless-stopped
+    depends_on: [server]
+    ports: ["8080:80"]
+
+volumes:
+  mysql_data:
+  uploads:
