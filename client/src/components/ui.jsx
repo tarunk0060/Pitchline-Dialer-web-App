@@ -9,7 +9,7 @@ const TONES = {
   red: 'bg-red-500/[0.12] text-red-700 dark:bg-red-500/20 dark:text-red-400',
   amber: 'bg-amber-500/[0.16] text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
   blue: 'bg-brand-600/[0.1] text-brand-700 dark:bg-brand-500/20 dark:text-brand-300',
-  slate: 'bg-black/[0.06] text-slate-600 dark:bg-white/[0.1] dark:text-slate-300',
+  slate: 'badge-neutral',
 };
 const DOTS = { green: 'bg-green-500', red: 'bg-red-500', amber: 'bg-amber-500', blue: 'bg-brand-500', slate: 'bg-slate-400' };
 
@@ -26,7 +26,7 @@ export function DemoBadge() { return <Badge tone="amber">Demo data</Badge>; }
 /** Monogram avatar with the neutral Pitchline tint. */
 export function Avatar({ name = '', size = 32, className = '', tint }) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?';
-  const bg = tint || 'linear-gradient(180deg, #13203A 0%, #2A3448 100%)';
+  const bg = tint || 'var(--accent)';
   return <span className={`inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold text-white ${className}`} style={{ width: size, height: size, fontSize: size * 0.4, background: bg, letterSpacing: '0.01em' }} aria-hidden>{initials}</span>;
 }
 
@@ -35,7 +35,7 @@ export function Card({ title, actions, children, className = '', bodyClass = 'p-
     <section className={`card ${className}`}>
       {(title || actions) && (
         <header className="flex min-h-11 items-center justify-between gap-2 border-b px-4 py-2 hairline">
-          <h2 className="text-[14px] font-semibold tracking-[-0.015em] text-slate-900 dark:text-white">{title}</h2>
+          <h2 className="text-[18px] font-semibold tracking-[-0.015em] text-slate-900 dark:text-white">{title}</h2>
           <div className="flex items-center gap-2 text-[13px]">{actions}</div>
         </header>
       )}
@@ -74,7 +74,7 @@ export function PageHeader({ title, subtitle, actions }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.03em] text-slate-900 dark:text-white sm:text-[30px]">{title}</h1>
+        <h1 className="text-[26px] font-semibold leading-[1.15] tracking-[-0.03em] text-slate-900 dark:text-white">{title}</h1>
         {subtitle && <div className="mt-1.5 text-[15px] text-slate-500 dark:text-slate-400">{subtitle}</div>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -87,7 +87,7 @@ export function Spinner({ size = 18, className = '' }) { return <Loader2 size={s
 export function Skeleton({ rows = 5, className = '' }) {
   return (
     <div className={`animate-pulse space-y-2.5 ${className}`} aria-busy="true" aria-label="Loading">
-      {Array.from({ length: rows }).map((_, i) => <div key={i} className="h-10 rounded-xl bg-black/[0.05] dark:bg-white/[0.06]" style={{ opacity: 1 - i * 0.07 }} />)}
+      {Array.from({ length: rows }).map((_, i) => <div key={i} className="skeleton-line h-10 rounded-xl" style={{ opacity: 1 - i * 0.07 }} />)}
     </div>
   );
 }
@@ -95,7 +95,7 @@ export function Skeleton({ rows = 5, className = '' }) {
 export function EmptyState({ title = 'Nothing here yet', message, action, icon: Icon = Inbox }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
-      <span className="mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-black/[0.04] dark:bg-white/[0.06]"><Icon size={26} strokeWidth={1.6} className="text-slate-400 dark:text-slate-500" aria-hidden /></span>
+      <span className="surface-muted mb-1 flex h-14 w-14 items-center justify-center rounded-full"><Icon size={26} strokeWidth={1.6} className="text-slate-400 dark:text-slate-500" aria-hidden /></span>
       <div className="text-[15px] font-semibold text-slate-800 dark:text-slate-100">{title}</div>
       {message && <div className="max-w-sm text-[14px] text-slate-500 dark:text-slate-400">{message}</div>}
       {action && <div className="mt-2">{action}</div>}
@@ -132,11 +132,11 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }) {
   if (!open) return null;
   const width = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl' }[size];
   return (
-    <div className="fixed inset-0 z-50 flex animate-fade-in items-start justify-center overflow-y-auto bg-black/25 p-4 pt-[8vh] backdrop-blur-[6px] dark:bg-black/50" onMouseDown={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
+    <div className="fixed inset-0 z-50 flex animate-fade-in items-center justify-center overflow-y-auto bg-black/25 p-4 backdrop-blur-[6px] dark:bg-black/50" onMouseDown={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={`modal-panel w-full ${width} animate-sheet-in overflow-hidden rounded-[16px] outline-none`}>
         <div className="flex items-center justify-between gap-3 px-6 pb-2 pt-5">
           <h2 className="text-[19px] font-semibold tracking-[-0.02em]">{title}</h2>
-          {onClose && <button className="flex h-7 w-7 items-center justify-center rounded-full bg-black/[0.05] text-slate-500 transition-colors hover:bg-black/[0.09] hover:text-slate-700 dark:bg-white/[0.1] dark:text-slate-400 dark:hover:bg-white/[0.15]" onClick={onClose} aria-label="Close"><X size={15} strokeWidth={2.4} /></button>}
+          {onClose && <button className="surface-muted surface-hover flex h-7 w-7 items-center justify-center rounded-full text-slate-500 transition-colors hover:text-slate-700 dark:text-slate-400" onClick={onClose} aria-label="Close"><X size={15} strokeWidth={2.4} /></button>}
         </div>
         <div className="max-h-[70vh] overflow-y-auto px-6 pb-5 pt-2">{children}</div>
         {footer && <div className="flex justify-end gap-2 border-t px-6 py-4 hairline">{footer}</div>}
@@ -167,8 +167,8 @@ function AlertDialog({ state, onClose }) {
           {state.message && <p className="mt-1.5 text-[13px] leading-snug text-slate-600 dark:text-slate-300">{state.message}</p>}
         </div>
         <div className="grid grid-cols-2 border-t hairline">
-          <button className="border-r py-3 text-[17px] text-brand-600 transition-colors hairline hover:bg-black/[0.04] dark:text-brand-400 dark:hover:bg-white/[0.06]" onClick={() => onClose(false)}>Cancel</button>
-          <button className={`py-3 text-[17px] font-semibold transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06] ${state.danger ? 'text-red-500' : 'text-brand-600 dark:text-brand-400'}`} onClick={() => onClose(true)}>{state.confirmLabel || 'Confirm'}</button>
+          <button className="surface-hover border-r py-3 text-[17px] text-brand-600 transition-colors hairline dark:text-brand-400" onClick={() => onClose(false)}>Cancel</button>
+          <button className={`surface-hover py-3 text-[17px] font-semibold transition-colors ${state.danger ? 'text-red-500' : 'text-brand-600 dark:text-brand-400'}`} onClick={() => onClose(true)}>{state.confirmLabel || 'Confirm'}</button>
         </div>
       </div>
     </div>
@@ -190,7 +190,7 @@ export function UiProvider({ children }) {
       {children}
       <div className="pointer-events-none fixed bottom-6 left-1/2 z-[70] flex w-full max-w-sm -translate-x-1/2 flex-col-reverse items-center gap-2 px-4" aria-live="polite">
         {toasts.map((t) => (
-          <div key={t.id} className="pointer-events-auto flex max-w-full animate-rise-in items-center gap-2.5 rounded-full bg-[#1c1c1e]/90 py-2.5 pl-3.5 pr-5 text-[14px] font-medium text-white shadow-pop backdrop-blur-xl dark:bg-[#2c2c2e]/90 dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),0_10px_30px_rgba(0,0,0,0.5)]">
+          <div key={t.id} className="glass-strong pointer-events-auto flex max-w-full animate-rise-in items-center gap-2.5 rounded-full py-2.5 pl-3.5 pr-5 text-[14px] font-medium text-slate-900 shadow-pop">
             {TOAST_ICON[t.tone] || TOAST_ICON.success}<span className="min-w-0">{t.message}</span>
           </div>
         ))}
@@ -258,7 +258,7 @@ export function Tabs({ tabs, value, onChange }) {
 /* ------------------------------------------------------------------ data table */
 export function Pagination({ meta, onPage }) {
   if (!meta || meta.totalPages <= 1) return meta ? <div className="px-4 py-3 text-[12px] text-slate-500 dark:text-slate-400">{meta.total} record{meta.total === 1 ? '' : 's'}</div> : null;
-  const nav = 'flex h-7 w-7 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-black/[0.06] disabled:pointer-events-none disabled:opacity-30 dark:text-slate-300 dark:hover:bg-white/[0.1]';
+  const nav = 'surface-hover flex h-7 w-7 items-center justify-center rounded-full text-slate-600 transition-colors disabled:pointer-events-none disabled:opacity-30 dark:text-slate-300';
   return (
     <div className="flex items-center justify-between gap-2 px-4 py-2.5 text-[12px] text-slate-500 dark:text-slate-400">
       <span>Page {meta.page} of {meta.totalPages} · {meta.total} records</span>
@@ -304,7 +304,7 @@ export function DataTable({ columns, rows, loading, error, onRetry, meta, onPage
             ) : rows.map((r) => {
               const isSel = selectable && selected.includes(r[rowKey]);
               return (
-                <tr key={r[rowKey]} className={`transition-colors ${isSel ? 'bg-brand-600/[0.06] dark:bg-brand-500/[0.12]' : ''} ${onRowClick ? 'cursor-pointer hover:bg-black/[0.025] dark:hover:bg-white/[0.04]' : ''} ${loading ? 'opacity-60' : ''}`} onClick={onRowClick ? () => onRowClick(r) : undefined}>
+                <tr key={r[rowKey]} className={`transition-colors ${isSel ? 'bg-brand-600/[0.06] dark:bg-brand-500/[0.12]' : ''} ${onRowClick ? `cursor-pointer ${isSel ? '' : 'surface-hover'}` : ''} ${loading ? 'opacity-60' : ''}`} onClick={onRowClick ? () => onRowClick(r) : undefined}>
                   {selectable && <td className="td" onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label="Select row" checked={isSel} onChange={() => onSelect(selected.includes(r[rowKey]) ? selected.filter((s) => s !== r[rowKey]) : [...selected, r[rowKey]])} /></td>}
                   {columns.map((c) => <td key={c.key} className={`td ${c.className || ''}`}>{c.render ? c.render(r) : (r[c.key] ?? '—')}</td>)}
                 </tr>

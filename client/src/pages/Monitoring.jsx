@@ -45,7 +45,7 @@ function Board() {
       </div>
       <div className="card overflow-x-auto">
         <table className="min-w-full divide-y divide-slate-100 dark:divide-slate-800">
-          <thead className="bg-slate-50 dark:bg-slate-900/60"><tr>{['Employee', 'Ext.', 'Department', 'Availability', 'Logged in', 'Current call', 'Calls today', 'Talk time', 'Campaign', 'Follow-ups', 'Target', 'Supervise'].map((h) => <th key={h} className="th">{h}</th>)}</tr></thead>
+          <thead className="bg-slate-50 dark:bg-slate-50/60"><tr>{['Employee', 'Ext.', 'Department', 'Availability', 'Logged in', 'Current call', 'Calls today', 'Talk time', 'Campaign', 'Follow-ups', 'Target', 'Supervise'].map((h) => <th key={h} className="th">{h}</th>)}</tr></thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {data.map((r) => (
               <tr key={r.id}>

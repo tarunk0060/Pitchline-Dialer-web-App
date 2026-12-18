@@ -4,7 +4,7 @@ import { Phone, Play, Pause, Square, SkipForward, RotateCcw, Save, CalendarPlus,
 import api, { errorMessage } from '../services/api';
 import { useCall } from '../context/CallContext';
 import { useAuth } from '../context/AuthContext';
-import { PageHeader, Card, Tabs, Badge, StatusBadge, EmptyState, Skeleton, Field, Select, useUi, Notice, Modal } from '../components/ui';
+import { PageHeader, Card, Tabs, Badge, StatusBadge, EmptyState, Skeleton, Field, Select, useUi, Notice, Modal, Avatar } from '../components/ui';
 import { CallControls, CallStateBadge, CallTimer, DispositionForm, ContactPadPanel, Keypad, RecordingIndicator } from '../components/call';
 import { fmtDateTime, fmtDuration, fmtINR, titleCase, toLocalInput, fromLocalInput } from '../utils/format';
 import { ACTIVE_STATES, COUNTRY_CODES } from '../constants';
@@ -57,10 +57,11 @@ export function CallWorkspace({ call }) {
     catch (err) { toast(errorMessage(err), 'error'); }
   };
   const active = ACTIVE_STATES.includes(call.status);
+  const prioritizeCall = active || call.disposition_status === 'pending';
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)]">
       {/* Left: customer */}
-      <div className="space-y-4">
+      <div className={`space-y-4 ${prioritizeCall ? 'order-last xl:order-none' : ''}`}>
         <Card title="Customer">
           <div className="mb-2"><div className="text-lg font-semibold">{call.customer_name || 'Unknown caller'}</div><div className="font-mono text-sm text-slate-500">{call.customer_number}</div></div>
           {lead ? (
@@ -86,9 +87,20 @@ export function CallWorkspace({ call }) {
       </div>
 
       {/* Centre: call */}
-      <div className="space-y-4">
+      <div className={`space-y-4 ${prioritizeCall ? 'order-first xl:order-none xl:sticky xl:top-14 xl:self-start' : ''}`}>
         <Card title={<span className="flex items-center gap-2">{call.direction === 'inbound' ? 'Incoming call' : 'Outgoing call'} <CallStateBadge status={call.status} /> <RecordingIndicator call={call} /></span>} actions={active && ['connected', 'on_hold'].includes(call.status) ? <span className="text-lg"><CallTimer call={call} /></span> : <span className="text-sm text-slate-500">{fmtDuration(call.talk_duration_seconds)} talk</span>}>
-          {active ? <CallControls call={call} /> : call.disposition_status === 'pending' ? <DispositionForm call={call} compact /> : <p className="text-sm text-slate-500">Call ended · disposition {call.disposition_status.replace('_', ' ')}.</p>}
+          {active ? (
+            <>
+              <div className="mb-4 flex items-center gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+                <Avatar name={call.customer_name || '#'} size={44} />
+                <div className="min-w-0">
+                  <div className="truncate text-[15px] font-semibold">{call.customer_name || 'Unknown caller'}</div>
+                  <div className="truncate font-mono text-[12px] text-slate-500 dark:text-slate-400">{call.customer_number}</div>
+                </div>
+              </div>
+              <CallControls call={call} />
+            </>
+          ) : call.disposition_status === 'pending' ? <DispositionForm call={call} compact /> : <p className="text-sm text-slate-500">Call ended · disposition {call.disposition_status.replace('_', ' ')}.</p>}
           {active && <button className="btn-ghost mt-2 text-xs" onClick={() => setEscalate(true)}><ShieldAlert size={14} />Escalate to team leader</button>}
         </Card>
         <Card title="Conversation notes" actions={<button className="btn-secondary px-2 py-1 text-xs" disabled={!lead || !notes.trim()} onClick={() => saveNote(notes, 'Call note')}><Save size={14} />Save now</button>}>

@@ -31,7 +31,7 @@ export function Keypad({ onKey, small }) {
     <div className={`mx-auto grid w-fit grid-cols-3 ${small ? 'gap-x-4 gap-y-2' : 'gap-x-5 gap-y-3'}`}>
       {KEYS.map((k) => (
         <button key={k} type="button" onClick={() => onKey(k)} aria-label={`Key ${k}`}
-          className={`flex ${d} select-none flex-col items-center justify-center rounded-full bg-black/[0.06] text-slate-900 transition-[background-color,transform] duration-100 ease-apple hover:bg-black/[0.09] active:scale-95 active:bg-black/[0.16] dark:bg-white/[0.12] dark:text-white dark:hover:bg-white/[0.16] dark:active:bg-white/[0.3]`}>
+          className={`dial-key flex ${d} select-none flex-col items-center justify-center rounded-full`}>
           <span className={`${small ? 'text-[18px]' : 'text-[28px]'} font-normal leading-none tracking-normal`}>{k}</span>
           {!small && LETTERS[k] && <span className="mt-0.5 text-[9px] font-semibold tracking-[0.18em] text-slate-500 dark:text-slate-300">{LETTERS[k]}</span>}
         </button>
@@ -43,8 +43,8 @@ export function Keypad({ onKey, small }) {
 /** iOS in-call button: round glyph, label below; active state inverts. */
 function ControlButton({ icon: Icon, label, onClick, enabled, reason, tone = 'secondary', active }) {
   const circle = tone === 'danger'
-    ? 'bg-red-500 text-white group-hover:bg-red-400'
-    : active ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'bg-black/[0.06] text-slate-900 group-hover:bg-black/[0.1] dark:bg-white/[0.12] dark:text-white dark:group-hover:bg-white/[0.18]';
+    ? 'bg-red-500 text-[#1D1D1F] group-hover:brightness-95'
+    : active ? 'control-active' : 'surface-muted';
   return (
     <button type="button" onClick={onClick} disabled={!enabled} title={enabled ? label : reason || 'Not available'} aria-pressed={tone === 'danger' ? undefined : !!active}
       className="group flex flex-col items-center gap-1.5 text-[11px] font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-35 dark:text-slate-300">
@@ -113,11 +113,11 @@ export function GlobalDialer() {
   const dialCode = (COUNTRY_CODES.find((c) => c.code === country) || COUNTRY_CODES[0]).dial;
   const full = number.startsWith('+') ? number : `${dialCode}${number.replace(/^0+/, '')}`;
   const startManual = async () => { const c = await dial({ phone: full }); if (c) setNumber(''); };
-  const iconBtn = 'flex h-7 w-7 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-black/[0.06] hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/[0.1] dark:hover:text-white';
+  const iconBtn = 'surface-hover flex h-7 w-7 items-center justify-center rounded-full text-slate-500 transition-colors hover:text-slate-800 dark:text-slate-400 dark:hover:text-white';
 
   if (!open) {
     return (
-      <button onClick={() => setOpen(true)} className={`fixed bottom-6 right-6 z-40 flex h-12 animate-pop-in items-center gap-2 rounded-full pl-4 pr-5 text-[14px] font-semibold text-white shadow-pop transition-transform duration-200 ease-apple hover:scale-[1.03] active:scale-[0.97] ${activeCall ? 'bg-green-500' : 'bg-brand-600 dark:bg-brand-500'}`} aria-label="Open dialer">
+      <button onClick={() => setOpen(true)} className={`fixed bottom-6 right-6 z-40 flex h-12 animate-pop-in items-center gap-2 rounded-full pl-4 pr-5 text-[14px] font-semibold shadow-pop transition-transform duration-200 ease-apple hover:scale-[1.03] active:scale-[0.97] ${activeCall ? 'bg-green-500 text-[#1D1D1F]' : 'bg-brand-600 text-white dark:bg-brand-500 dark:text-[#1D1D1F]'}`} aria-label="Open dialer">
         <Phone size={18} fill="currentColor" strokeWidth={0} />{activeCall ? <span className="tabular-nums">{CALL_STATE_LABEL[activeCall.status]} · <CallTimer call={activeCall} /></span> : 'Dialer'}
         {undisposed.length > 0 && <span className="ml-0.5 min-w-[20px] rounded-full bg-white px-1.5 text-center text-[12px] leading-5 text-slate-900">{undisposed.length}</span>}
       </button>
@@ -139,26 +139,23 @@ export function GlobalDialer() {
               {['connected', 'on_hold'].includes(activeCall.status) ? <><CallTimer call={activeCall} />{activeCall.status === 'on_hold' && <CallStateBadge status={activeCall.status} />}</> : <CallStateBadge status={activeCall.status} />}
             </div>
             <div className="mt-1 text-[12px] text-slate-400">{activeCall.direction === 'inbound' ? 'Incoming call' : 'Outgoing call'}</div>
-            {capabilities && capabilities.mode === 'live' && activeCall.status === 'initiating' && <p className="mt-3 rounded-xl bg-black/[0.04] px-3 py-2 text-[12px] text-slate-500 dark:bg-white/[0.06] dark:text-slate-400">Vonage is ringing your extension first — pick up your Vonage device/app to connect the customer.</p>}
+            {capabilities && capabilities.mode === 'live' && activeCall.status === 'initiating' && <p className="surface-muted mt-3 rounded-xl px-3 py-2 text-[12px] text-slate-500 dark:text-slate-400">Vonage is ringing your extension first — pick up your Vonage device/app to connect the customer.</p>}
           </div>
           <CallControls call={activeCall} />
           <Link to={`/dialer?call=${activeCall.id}`} className="btn-secondary w-full">Open call workspace</Link>
         </div>
       ) : (
         <div className="px-4 pb-4 pt-2">
-          <div className="segmented mb-3 flex w-full" role="tablist">
-            {DIAL_TABS.map(([t, l]) => <button key={t} role="tab" aria-selected={tab === t} className={`segment ${tab === t ? 'segment-active' : ''}`} onClick={() => setTab(t)}>{l}</button>)}
-          </div>
           {tab === 'keypad' && (
             <div>
               <div className="mb-3 flex items-center gap-1.5">
-                <select className="h-8 shrink-0 cursor-pointer appearance-none rounded-full bg-black/[0.05] px-3 text-[13px] font-medium text-slate-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/20 dark:bg-white/[0.1] dark:text-slate-200" value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Country code">{COUNTRY_CODES.map((c) => <option key={c.code} value={c.code}>{c.code} {c.dial}</option>)}</select>
-                <input className="h-12 min-w-0 flex-1 bg-transparent text-center text-[28px] font-normal tabular-nums tracking-[0.01em] text-slate-900 placeholder:text-[17px] placeholder:text-slate-400 focus:outline-none dark:text-white" inputMode="tel" placeholder="Enter number" value={number} onChange={(e) => setNumber(e.target.value.replace(/[^\d+*#]/g, ''))} onKeyDown={(e) => { if (e.key === 'Enter' && number) startManual(); }} aria-label="Phone number" />
+                <select className="dialer-select h-8 shrink-0 cursor-pointer appearance-none rounded-full px-3 text-[13px] font-medium focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/20" value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Country code">{COUNTRY_CODES.map((c) => <option key={c.code} value={c.code}>{c.code} {c.dial}</option>)}</select>
+                <input className="h-12 min-w-0 flex-1 bg-transparent text-center text-[28px] font-normal tabular-nums tracking-[0.01em] text-slate-900 placeholder:text-[17px] placeholder:text-slate-400 focus:outline-none dark:text-white" type="text" name="dialer-number" inputMode="tel" autoComplete="new-password" autoFocus spellCheck={false} placeholder="Enter number" value={number} onChange={(e) => setNumber(e.target.value.replace(/[^\d+*#]/g, ''))} onKeyDown={(e) => { if (e.key === 'Enter' && number) startManual(); }} aria-label="Phone number" />
               </div>
               <Keypad onKey={(k) => setNumber((n) => n + k)} />
               <div className="mx-auto mt-4 grid w-fit grid-cols-3 items-center gap-x-5">
                 <span className="w-[62px]" />
-                <button className="flex h-[62px] w-[62px] items-center justify-center rounded-full bg-green-500 text-white shadow-[0_4px_14px_rgba(52,199,89,0.35)] transition-[transform,background-color,opacity] duration-150 ease-apple hover:bg-[#30d158] active:scale-95 disabled:opacity-40 disabled:shadow-none" disabled={!number || dialing} onClick={startManual} aria-label={dialing ? 'Placing call…' : 'Call'} title={dialing ? 'Placing call…' : 'Call'}>
+                <button className="call-action flex h-[62px] w-[62px] items-center justify-center rounded-full shadow-[0_4px_14px_rgba(52,199,89,0.24)] transition-[transform,opacity] duration-150 ease-apple active:scale-95 disabled:opacity-40 disabled:shadow-none" disabled={!number || dialing} onClick={startManual} aria-label={dialing ? 'Placing call…' : 'Call'} title={dialing ? 'Placing call…' : 'Call'}>
                   {dialing ? <span className="h-6 w-6 animate-spin rounded-full border-[2.5px] border-white/40 border-t-white" /> : <Phone size={26} fill="currentColor" strokeWidth={0} />}
                 </button>
                 {number ? <button className="flex h-[62px] w-[62px] items-center justify-center text-slate-400 transition-colors hover:text-slate-700 dark:hover:text-slate-200" onClick={() => setNumber((n) => n.slice(0, -1))} aria-label="Delete digit"><Delete size={24} /></button> : <span className="w-[62px]" />}
@@ -170,10 +167,10 @@ export function GlobalDialer() {
               <div className="relative"><Search size={14} strokeWidth={2.2} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input className="input input-filled pl-8" placeholder="Name, business or number" value={q} onChange={(e) => setQ(e.target.value)} autoFocus aria-label="Search contacts" /></div>
               <ul className="max-h-72 overflow-y-auto">
                 {results.map((r) => (
-                  <li key={`${r.type}-${r.id}`} className="flex items-center gap-3 rounded-xl px-1.5 py-2 transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.05]">
+                  <li key={`${r.type}-${r.id}`} className="surface-hover flex items-center gap-3 rounded-xl px-1.5 py-2 transition-colors">
                     <Avatar name={r.name} size={34} />
                     <div className="min-w-0 flex-1"><div className="truncate text-[14px] font-medium">{r.name}</div><div className="truncate text-[12px] text-slate-500 dark:text-slate-400">{r.company || r.type} · {r.phone}</div></div>
-                    <button className="flex h-8 w-8 items-center justify-center rounded-full bg-green-500 text-white transition-transform active:scale-95 disabled:opacity-40" disabled={dialing} onClick={() => dial(r.type === 'lead' ? { leadId: r.id } : { contactId: r.id })} aria-label={`Call ${r.name}`}><Phone size={14} fill="currentColor" strokeWidth={0} /></button>
+                    <button className="call-action flex h-8 w-8 items-center justify-center rounded-full transition-transform active:scale-95 disabled:opacity-40" disabled={dialing} onClick={() => dial(r.type === 'lead' ? { leadId: r.id } : { contactId: r.id })} aria-label={`Call ${r.name}`}><Phone size={14} fill="currentColor" strokeWidth={0} /></button>
                   </li>
                 ))}
                 {dq.length >= 2 && !results.length && <li className="py-6 text-center text-[13px] text-slate-500">No results</li>}
@@ -198,6 +195,9 @@ export function GlobalDialer() {
               {!recent.length && <li className="py-6 text-center text-[13px] text-slate-500">No recent calls</li>}
             </ul>
           )}
+          <div className="segmented mt-4 flex w-full" role="tablist">
+            {DIAL_TABS.map(([t, l]) => <button key={t} role="tab" aria-selected={tab === t} className={`segment ${tab === t ? 'segment-active' : ''}`} onClick={() => setTab(t)}>{l}</button>)}
+          </div>
           {undisposed.length > 0 && <Link to="/dialer?tab=undisposed" className="mt-3 flex items-center justify-center gap-1.5 rounded-xl bg-amber-500/[0.14] px-3 py-2 text-center text-[12px] font-medium text-amber-800 transition-colors hover:bg-amber-500/20 dark:text-amber-300"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" />{undisposed.length} call{undisposed.length > 1 ? 's' : ''} awaiting disposition</Link>}
         </div>
       )}
@@ -210,24 +210,24 @@ export function IncomingCallPopup() {
   const { incoming, action, capabilities, setIncoming } = useCall();
   if (!incoming || incoming.status !== 'ringing') return null;
   const en = (capabilities && capabilities.enabled) || {};
-  const round = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white transition-transform duration-150 active:scale-95 disabled:cursor-not-allowed disabled:opacity-35';
+  const round = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform duration-150 active:scale-95 disabled:cursor-not-allowed disabled:opacity-35';
   return (
-    <div className="fixed left-1/2 top-3 z-[60] w-[420px] max-w-[calc(100vw-1.5rem)] -translate-x-1/2 animate-drop-in rounded-[30px] bg-[#1c1c1e]/92 p-2.5 pl-3 text-white shadow-sheet backdrop-blur-2xl dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.14),0_30px_80px_-10px_rgba(0,0,0,0.8)]" role="alertdialog" aria-label="Incoming call">
+    <div className="glass-strong fixed left-1/2 top-3 z-[60] w-[420px] max-w-[calc(100vw-1.5rem)] -translate-x-1/2 animate-drop-in rounded-[22px] p-3 text-slate-900 shadow-sheet" role="alertdialog" aria-label="Incoming call">
       <div className="flex items-center gap-3">
         <Avatar name={incoming.customer_name || '?'} size={44} />
         <div className="min-w-0 flex-1">
-          <div className="text-[12px] font-medium text-white/60">Incoming call{capabilities && capabilities.demo ? ' · demo' : ''}</div>
+          <div className="text-[12px] font-medium text-slate-500 dark:text-slate-400">Incoming call{capabilities && capabilities.demo ? ' · demo' : ''}</div>
           <div className="truncate text-[16px] font-semibold leading-tight tracking-[-0.015em]">{incoming.customer_name || 'Unknown caller'}</div>
-          <div className="truncate text-[12px] text-white/60">{incoming.customer_number}{incoming.lead && incoming.lead.business_name ? ` · ${incoming.lead.business_name}` : ''}</div>
+          <div className="truncate text-[12px] text-slate-500 dark:text-slate-400">{incoming.customer_number}{incoming.lead && incoming.lead.business_name ? ` · ${incoming.lead.business_name}` : ''}</div>
         </div>
-        <button className={`${round} bg-red-500 hover:bg-red-400`} disabled={!en.reject} title={en.reject ? 'Reject' : capabilities && capabilities.reasons.reject} onClick={() => action(incoming.id, 'reject')} aria-label="Reject"><PhoneOff size={19} /></button>
-        <button className={`${round} bg-green-500 hover:bg-[#30d158]`} disabled={!en.accept} title={en.accept ? 'Accept' : capabilities && capabilities.reasons.accept} onClick={() => action(incoming.id, 'accept')} aria-label="Accept"><Phone size={19} fill="currentColor" strokeWidth={0} className="animate-ring" /></button>
+        <button className={`${round} bg-red-500 text-[#1D1D1F] hover:brightness-95`} disabled={!en.reject} title={en.reject ? 'Reject' : capabilities && capabilities.reasons.reject} onClick={() => action(incoming.id, 'reject')} aria-label="Reject"><PhoneOff size={19} /></button>
+        <button className={`${round} call-action`} disabled={!en.accept} title={en.accept ? 'Accept' : capabilities && capabilities.reasons.accept} onClick={() => action(incoming.id, 'accept')} aria-label="Accept"><Phone size={19} fill="currentColor" strokeWidth={0} className="animate-ring" /></button>
       </div>
       <div className="mt-2 flex items-center justify-between gap-2 px-1 pb-0.5 text-[12px]">
-        <span className="min-w-0 text-white/55">{!en.accept ? 'Answer on your Vonage device or desktop app. This updates automatically.' : ''}</span>
+        <span className="min-w-0 text-slate-500 dark:text-slate-400">{!en.accept ? 'Answer on your Vonage device or desktop app. This updates automatically.' : ''}</span>
         <span className="flex shrink-0 items-center gap-3">
-          {incoming.lead && <Link to={`/leads/${incoming.lead.id}`} className="font-medium text-[#64b5ff] hover:underline">View record</Link>}
-          <button className="font-medium text-white/70 hover:text-white" onClick={() => setIncoming(null)} aria-label="Hide">Hide</button>
+          {incoming.lead && <Link to={`/leads/${incoming.lead.id}`} className="font-medium text-brand-600 hover:underline dark:text-brand-400">View record</Link>}
+          <button className="font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white" onClick={() => setIncoming(null)} aria-label="Hide">Hide</button>
         </span>
       </div>
     </div>
@@ -264,7 +264,7 @@ export function DispositionForm({ call, onDone, compact }) {
   };
   return (
     <form onSubmit={submit} className="space-y-3">
-      <div className="grid gap-3 rounded-2xl bg-black/[0.035] p-4 text-[13px] font-medium text-slate-800 dark:bg-white/[0.06] dark:text-slate-200 sm:grid-cols-4">
+      <div className="surface-muted grid gap-3 rounded-2xl p-4 text-[13px] font-medium text-slate-800 dark:text-slate-200 sm:grid-cols-4">
         <div><span className="mb-0.5 block text-[11px] font-normal text-slate-500 dark:text-slate-400">Call ID</span>#{call.id}</div>
         <div><span className="mb-0.5 block text-[11px] font-normal text-slate-500 dark:text-slate-400">Customer</span>{call.customer_name || call.customer_number}</div>
         <div><span className="mb-0.5 block text-[11px] font-normal text-slate-500 dark:text-slate-400">Outcome</span><CallStateBadge status={call.status} /></div>

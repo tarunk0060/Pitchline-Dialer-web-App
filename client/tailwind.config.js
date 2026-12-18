@@ -1,27 +1,19 @@
 /** @type {import('tailwindcss').Config} */
 
-/*
- * Pitchline palette.
- * Light mode uses the clean cool-grey palette from the brand guide. Dark mode keeps the
- * app's existing neutral backgrounds and uses the Pitchline blue/navy accents.
- * Shades 600+ are darkened enough to carry white text / sit on white at WCAG AA contrast.
- */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        slate: { 50: '#F6F7F9', 100: '#F0F2F5', 200: '#E5E7EB', 300: '#D1D5DB', 400: '#9AA7BF', 500: '#4B5563', 600: '#374151', 700: '#2A3448', 800: '#232323', 900: '#1c1c1e', 950: '#17181a' },
-        brand: { 50: '#EFF6FF', 100: '#DBEAFE', 200: '#BFDBFE', 300: '#93C5FD', 400: '#60A5FA', 500: '#2563EB', 600: '#1D4ED8', 700: '#1E40AF', 800: '#1E3A8A', 900: '#172554', 950: '#0B1220' },
-        green: { 50: '#EDF8F1', 100: '#D8F0DE', 200: '#B1E1BF', 300: '#86D59C', 400: '#4ADE80', 500: '#15803D', 600: '#166534', 700: '#14532D', 800: '#166534', 900: '#14532D', 950: '#052E16' },
-        red: { 50: '#FEF2F2', 100: '#FEE2E2', 200: '#FECACA', 300: '#FCA5A5', 400: '#F87171', 500: '#EF4444', 600: '#B91C1C', 700: '#991B1B', 800: '#7F1D1D', 900: '#450A0A', 950: '#2A0505' },
-        amber: { 50: '#FFFBEB', 100: '#FEF3C7', 200: '#FDE68A', 300: '#FCD34D', 400: '#FBBF24', 500: '#F59E0B', 600: '#D97706', 700: '#B45309', 800: '#92400E', 900: '#78350F', 950: '#451A03' },
-        // extra system tints, used for sidebar / stat icon tiles
-        sys: { teal: '#30b0c7', cyan: '#32ade6', indigo: '#5856d6', purple: '#af52de', pink: '#ff2d55', yellow: '#ffcc00', mint: '#00c7be', gray: '#8e8e93' },
+        slate: Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((shade) => [shade, `rgb(var(--slate-${shade}) / <alpha-value>)`])),
+        brand: Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((shade) => [shade, `rgb(var(--brand-${shade}) / <alpha-value>)`])),
+        green: Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((shade) => [shade, `rgb(var(--green-${shade}) / <alpha-value>)`])),
+        red: Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((shade) => [shade, `rgb(var(--red-${shade}) / <alpha-value>)`])),
+        amber: Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((shade) => [shade, `rgb(var(--amber-${shade}) / <alpha-value>)`])),
       },
       fontFamily: {
-        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', '"Helvetica Neue"', 'Inter', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Inter"', '"Helvetica Neue"', 'sans-serif'],
         mono: ['"SF Mono"', 'ui-monospace', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       borderRadius: { '4xl': '2rem' },

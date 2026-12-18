@@ -1,10 +1,17 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { DataTable, StatusBadge, UiProvider, useUi, Pagination } from '../src/components/ui';
-import { Keypad, CallStateBadge } from '../src/components/call';
+import { GlobalDialer, Keypad, CallStateBadge } from '../src/components/call';
 import { calcEmi } from '../src/pages/Schemes';
 import { fmtDuration, fromLocalInput, setDisplayTimezone } from '../src/utils/format';
 import { NAV } from '../src/constants';
+
+vi.mock('../src/context/CallContext', () => ({
+  useCall: () => ({ activeCall: null, dial: vi.fn(), dialing: false, capabilities: { demo: true }, undisposed: [] }),
+}));
+vi.mock('../src/context/AuthContext', () => ({
+  useAuth: () => ({ can: () => true, user: { preferences: { defaultCountry: 'IN' } } }),
+}));
 
 describe('UI components', () => {
   it('DataTable renders rows, sorts and paginates', () => {
@@ -34,6 +41,17 @@ describe('UI components', () => {
     fireEvent.click(screen.getByLabelText('Key 9'));
     fireEvent.click(screen.getByLabelText('Key #'));
     expect(onKey.mock.calls.map((c) => c[0])).toEqual(['9', '#']);
+  });
+
+  it('focuses the phone number field when opening the dialer', () => {
+    render(<GlobalDialer />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open dialer' }));
+    const phoneInput = screen.getByRole('textbox', { name: 'Phone number' });
+    expect(phoneInput).toHaveFocus();
+    expect(phoneInput).toHaveAttribute('type', 'text');
+    expect(phoneInput).toHaveAttribute('autocomplete', 'new-password');
+    fireEvent.change(phoneInput, { target: { value: '9876543210' } });
+    expect(phoneInput).toHaveValue('9876543210');
   });
 
   it('confirm dialog resolves with the user choice', async () => {

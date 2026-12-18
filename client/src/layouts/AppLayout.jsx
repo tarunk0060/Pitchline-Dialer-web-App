@@ -18,7 +18,7 @@ const GROUPS = [
   { label: 'Business', paths: ['/campaigns', '/schemes', '/reports', '/employees'] },
   { label: 'General', paths: ['/notifications', '/settings'] },
 ];
-const STATUS_DOT = { available: 'bg-green-500', busy: 'bg-red-500', break: 'bg-amber-500', lunch: 'bg-amber-500', meeting: 'bg-sys-purple', on_call: 'bg-brand-500', after_call_work: 'bg-amber-500', offline: 'bg-slate-400' };
+const STATUS_DOT = { available: 'bg-green-500', busy: 'bg-red-500', break: 'bg-amber-500', lunch: 'bg-amber-500', meeting: 'bg-brand-500', on_call: 'bg-brand-500', after_call_work: 'bg-amber-500', offline: 'bg-slate-400' };
 
 function useOutsideClose(ref, open, setOpen) {
   useEffect(() => {
@@ -43,7 +43,7 @@ function Sidebar({ mobileOpen, setMobileOpen }) {
   return (
     <>
       {mobileOpen && <div className="fixed inset-0 z-[44] animate-fade-in bg-black/30 backdrop-blur-sm lg:hidden" onClick={() => setMobileOpen(false)} />}
-      <aside className={`fixed inset-y-0 left-0 z-[45] flex w-[248px] flex-col border-r bg-[#F6F7F9]/95 backdrop-blur-2xl backdrop-saturate-150 transition-[width,transform] duration-300 ease-spring hairline dark:bg-[#161618]/85 ${mini ? 'lg:w-[56px]' : 'lg:w-[188px]'} ${mobileOpen ? 'translate-x-0 shadow-sheet' : '-translate-x-full lg:translate-x-0'}`}>
+      <aside className={`sidebar-surface fixed inset-y-0 left-0 z-[45] flex w-[248px] flex-col border-r backdrop-blur-2xl backdrop-saturate-150 transition-[width,transform,background-color] duration-300 ease-spring hairline ${mini ? 'lg:w-[56px]' : 'lg:w-[188px]'} ${mobileOpen ? 'translate-x-0 shadow-sheet' : '-translate-x-full lg:translate-x-0'}`}>
         <div className={`flex h-10 shrink-0 items-center gap-2.5 ${mini ? 'lg:justify-center lg:px-0' : ''} px-4`}>
           {branding.logo_path ? <>
             <img src={branding.logo_path} alt="" className="h-8 w-8 rounded-[9px] object-contain" />
@@ -57,11 +57,11 @@ function Sidebar({ mobileOpen, setMobileOpen }) {
           {grouped.filter((g) => g.items.length).map((g, gi) => (
             <div key={g.label || gi} className={gi ? 'mt-4' : ''}>
               {g.label && <div className={`mb-1 px-2.5 text-[10px] font-semibold text-slate-400 dark:text-slate-500 ${mini ? 'lg:hidden' : ''}`}>{g.label}</div>}
-              {g.label && mini && <div className="mx-auto mb-2 hidden h-px w-6 bg-black/10 dark:bg-white/10 lg:block" />}
+              {g.label && mini && <div className="mx-auto mb-2 hidden h-px w-6 bg-[var(--border)] lg:block" />}
               <div className="space-y-px">
                 {g.items.map(({ to, label, icon: Icon }) => (
                   <NavLink key={to} to={to} end={to === '/'} onClick={() => setMobileOpen(false)} title={mini ? label : undefined}
-                    className={({ isActive }) => `group flex h-7 items-center gap-2.5 rounded-[6px] px-2 text-[12px] font-medium transition-colors duration-100 ${mini ? 'lg:justify-center lg:px-0' : ''} ${isActive ? 'bg-brand-600 text-white dark:bg-brand-500' : 'text-slate-800 hover:bg-black/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.07]'}`}>
+                    className={({ isActive }) => `group flex h-7 items-center gap-2.5 rounded-[7px] px-2 text-[12px] font-medium transition-colors duration-150 ${mini ? 'lg:justify-center lg:px-0' : ''} ${isActive ? 'bg-brand-600 text-white dark:bg-brand-500 dark:text-[#1D1D1F]' : 'text-slate-800 surface-hover dark:text-slate-200'}`}>
                     <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border border-brand-700/[0.08] bg-brand-50 text-brand-700 dark:border-brand-400/[0.16] dark:bg-brand-500/[0.16] dark:text-brand-300"><Icon size={12} strokeWidth={2.3} aria-hidden /></span>
                     <span className={`truncate ${mini ? 'lg:hidden' : ''}`}>{label}</span>
                   </NavLink>
@@ -89,7 +89,7 @@ function NotificationBell() {
   return (
     <div className="relative" ref={ref}>
       <button className="btn-ghost relative h-7 w-7 p-0" onClick={() => setOpen(!open)} aria-label={`Notifications (${data.unread} unread)`}>
-        <Bell size={15} />{data.unread > 0 && <span className="absolute -right-1 -top-0.5 min-w-[16px] rounded-full bg-red-500 px-1 text-center text-[9px] font-semibold leading-4 text-white ring-2 ring-white dark:ring-[#1c1c1e]">{data.unread > 99 ? '99+' : data.unread}</span>}
+        <Bell size={15} />{data.unread > 0 && <span className="absolute -right-1 -top-0.5 min-w-[16px] rounded-full bg-red-500 px-1 text-center text-[9px] font-semibold leading-4 text-white ring-2 ring-[var(--surface-elevated)]">{data.unread > 99 ? '99+' : data.unread}</span>}
       </button>
       {open && (
         <div className="popover absolute right-0 z-50 mt-2 w-[360px] max-w-[calc(100vw-2rem)] origin-top-right overflow-hidden">
@@ -100,7 +100,7 @@ function NotificationBell() {
           <ul className="max-h-96 overflow-y-auto px-1.5">
             {data.rows.map((n) => (
               <li key={n.id}>
-                <Link to={n.link || '/notifications'} onClick={() => { setOpen(false); if (!n.read_at) api.put(`/notifications/${n.id}/read`).then(load); }} className="flex gap-2.5 rounded-lg px-2.5 py-2.5 transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]">
+                <Link to={n.link || '/notifications'} onClick={() => { setOpen(false); if (!n.read_at) api.put(`/notifications/${n.id}/read`).then(load); }} className="flex gap-2.5 rounded-lg px-2.5 py-2.5 transition-colors surface-hover">
                   <span className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${n.read_at ? 'bg-transparent' : 'bg-brand-500'}`} aria-label={n.read_at ? undefined : 'Unread'} />
                   <span className="min-w-0">
                     <span className="block text-[14px] font-medium leading-snug">{n.title}</span>
@@ -112,7 +112,7 @@ function NotificationBell() {
             ))}
             {!data.rows.length && <li className="px-3 py-8 text-center text-[13px] text-slate-500">You’re all caught up</li>}
           </ul>
-          <Link to="/notifications" onClick={() => setOpen(false)} className="mt-1 block border-t py-2.5 text-center text-[13px] font-medium text-brand-600 hairline hover:bg-black/[0.03] dark:text-brand-400">Show all</Link>
+          <Link to="/notifications" onClick={() => setOpen(false)} className="mt-1 block border-t py-2.5 text-center text-[13px] font-medium text-brand-600 hairline surface-hover dark:text-brand-400">Show all</Link>
         </div>
       )}
     </div>
@@ -126,10 +126,10 @@ function UserMenu() {
   const ref = useRef(null);
   useOutsideClose(ref, open, setOpen);
   const name = user.full_name || `${user.first_name || ''} ${user.last_name || ''}`;
-  const item = 'flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[14px] transition-colors hover:bg-brand-600 hover:text-white dark:hover:bg-brand-500';
+  const item = 'flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[14px] transition-colors hover:bg-brand-600 hover:text-white dark:hover:bg-brand-500 dark:hover:text-[#1D1D1F]';
   return (
     <div className="relative" ref={ref}>
-      <button className="flex items-center gap-1.5 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-black/[0.05] dark:hover:bg-white/[0.08]" onClick={() => setOpen(!open)} aria-label="User menu" aria-expanded={open}>
+      <button className="flex items-center gap-1.5 rounded-full py-1 pl-1 pr-2 transition-colors surface-hover" onClick={() => setOpen(!open)} aria-label="User menu" aria-expanded={open}>
         <Avatar name={name} size={24} />
         <span className="hidden text-left leading-tight sm:block"><span className="block text-[11px] font-semibold text-slate-900 dark:text-slate-100">{user.full_name}</span><span className="block text-[10px] text-slate-500 dark:text-slate-400">{user.role && user.role.name}{user.extension ? ` · Ext ${user.extension.extension_number}` : ''}</span></span>
         <ChevronDown size={12} className="hidden text-slate-400 sm:block" />
@@ -140,7 +140,7 @@ function UserMenu() {
             <Avatar name={name} size={40} />
             <div className="min-w-0"><div className="truncate text-[14px] font-semibold">{user.full_name}</div><div className="truncate text-[12px] text-slate-500 dark:text-slate-400">{user.email || (user.role && user.role.name)}</div></div>
           </div>
-          <div className="mx-2.5 mb-1.5 h-px bg-black/[0.08] dark:bg-white/[0.1]" />
+          <div className="mx-2.5 mb-1.5 h-px bg-[var(--border)]" />
           <button className={item} onClick={() => { setOpen(false); navigate('/settings?tab=account'); }}><KeyRound size={15} />My account</button>
           <button className={item} onClick={async () => { await logout(); navigate('/login'); }}><LogOut size={15} />Sign out</button>
         </div>
@@ -169,7 +169,7 @@ function Header({ onMenu }) {
         locked || agentStatus === 'after_call_work' ? <StatusBadge status={agentStatus} /> : (
           <div className="relative">
             <span className={`pointer-events-none absolute left-3 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full ${STATUS_DOT[agentStatus] || 'bg-slate-400'}`} aria-hidden />
-            <select className="h-7 cursor-pointer appearance-none rounded-full bg-black/[0.05] pl-7 pr-7 text-[11px] font-medium text-slate-800 transition-colors hover:bg-black/[0.08] focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/20 dark:bg-white/[0.1] dark:text-slate-100 dark:hover:bg-white/[0.14]" value={known ? agentStatus : ''} onChange={(e) => setStatus(e.target.value)} aria-label="Availability status">
+            <select className="status-select h-7 cursor-pointer appearance-none rounded-full pl-7 pr-7 text-[11px] font-medium transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-600/20" value={known ? agentStatus : ''} onChange={(e) => setStatus(e.target.value)} aria-label="Availability status">
               {!known && <option value="">{agentStatus}</option>}
               {AGENT_STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
@@ -179,7 +179,7 @@ function Header({ onMenu }) {
       )}
       <button className="btn-ghost h-7 w-7 p-0" onClick={toggleTheme} aria-label="Toggle dark mode">{theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}</button>
       <NotificationBell />
-      <div className="mx-1 hidden h-5 w-px bg-black/10 dark:bg-white/10 sm:block" />
+      <div className="mx-1 hidden h-5 w-px bg-[var(--border)] sm:block" />
       <UserMenu />
     </header>
   );

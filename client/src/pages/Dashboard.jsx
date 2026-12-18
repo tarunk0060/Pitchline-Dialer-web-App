@@ -40,7 +40,7 @@ function AgentDashboard() {
         </div>
       </div>
       <div className="grid gap-4 xl:grid-cols-3">
-        <Card title="Weekly performance" className="xl:col-span-2"><LineChartCard data={data.weekly.map((w) => ({ ...w, day: w.date.slice(5) }))} xKey="day" series={[{ key: 'calls', label: 'Calls', color: '#2563EB' }, { key: 'connected', label: 'Connected', color: '#15803D' }, { key: 'talkMinutes', label: 'Talk minutes', color: '#13203A' }]} /></Card>
+        <Card title="Weekly performance" className="xl:col-span-2"><LineChartCard data={data.weekly.map((w) => ({ ...w, day: w.date.slice(5) }))} xKey="day" series={[{ key: 'calls', label: 'Calls', color: 'var(--accent)' }, { key: 'connected', label: 'Connected', color: 'var(--success)' }, { key: 'talkMinutes', label: 'Talk minutes', color: 'var(--text-secondary)' }]} /></Card>
         <Card title="My status"><div className="space-y-3 text-sm"><div className="flex items-center justify-between"><span>Availability</span><StatusBadge status={agentStatus} /></div><p className="text-xs text-slate-500">Application availability is separate from your Vonage device registration. Change it from the header.</p><Link to="/dialer" className="btn-primary w-full"><Phone size={16} />Open dialer</Link></div></Card>
       </div>
       <div className="grid gap-4 xl:grid-cols-3">
@@ -126,12 +126,12 @@ function AdminDashboard() {
             <StatCard label="Unanswered (period)" value={s.period.unanswered} icon={PhoneOff} tone="red" />
           </div>
           <div className="grid gap-3 xl:grid-cols-2">
-                <Card title="Calls by day"><BarChartCard data={c.callsByDay.map((d) => ({ ...d, day: d.date.slice(5) }))} xKey="day" series={[{ key: 'inbound', label: 'Incoming', color: '#2563EB' }, { key: 'outbound', label: 'Outgoing', color: '#13203A' }]} stacked /></Card>
-                <Card title="Connection trend (%)"><LineChartCard data={c.callsByDay.map((d) => ({ ...d, day: d.date.slice(5) }))} xKey="day" series={[{ key: 'connectionRate', label: 'Connection rate %', color: '#15803D' }, { key: 'connected', label: 'Connected calls', color: '#13203A' }]} /></Card>
+                <Card title="Calls by day"><BarChartCard data={c.callsByDay.map((d) => ({ ...d, day: d.date.slice(5) }))} xKey="day" series={[{ key: 'inbound', label: 'Incoming', color: 'var(--accent)' }, { key: 'outbound', label: 'Outgoing', color: 'var(--text-secondary)' }]} stacked /></Card>
+                <Card title="Connection trend (%)"><LineChartCard data={c.callsByDay.map((d) => ({ ...d, day: d.date.slice(5) }))} xKey="day" series={[{ key: 'connectionRate', label: 'Connection rate %', color: 'var(--success)' }, { key: 'connected', label: 'Connected calls', color: 'var(--text-secondary)' }]} /></Card>
             <Card title="Disposition distribution"><DonutChart data={c.dispositions} nameKey="name" valueKey="count" /></Card>
-            <Card title="Hourly calling activity (IST)"><BarChartCard data={c.hourly.filter((h) => h.hour >= 7 && h.hour <= 22).map((h) => ({ ...h, label: `${h.hour}:00` }))} xKey="label" series={[{ key: 'calls', label: 'Calls' }, { key: 'connected', label: 'Connected', color: '#15803D' }]} /></Card>
-            <Card title="Employee performance"><BarChartCard layout="vertical" height={Math.max(220, c.employees.length * 34)} data={c.employees} xKey="name" series={[{ key: 'calls', label: 'Calls' }, { key: 'connected', label: 'Connected', color: '#15803D' }]} /></Card>
-            <Card title="Campaign performance"><BarChartCard layout="vertical" height={Math.max(220, c.campaigns.length * 34)} data={c.campaigns} xKey="name" series={[{ key: 'calls', label: 'Calls' }, { key: 'connected', label: 'Connected', color: '#15803D' }]} /></Card>
+            <Card title="Hourly calling activity (IST)"><BarChartCard data={c.hourly.filter((h) => h.hour >= 7 && h.hour <= 22).map((h) => ({ ...h, label: `${h.hour}:00` }))} xKey="label" series={[{ key: 'calls', label: 'Calls' }, { key: 'connected', label: 'Connected', color: 'var(--success)' }]} /></Card>
+            <Card title="Employee performance"><BarChartCard layout="vertical" height={Math.max(220, c.employees.length * 34)} data={c.employees} xKey="name" series={[{ key: 'calls', label: 'Calls' }, { key: 'connected', label: 'Connected', color: 'var(--success)' }]} /></Card>
+            <Card title="Campaign performance"><BarChartCard layout="vertical" height={Math.max(220, c.campaigns.length * 34)} data={c.campaigns} xKey="name" series={[{ key: 'calls', label: 'Calls' }, { key: 'connected', label: 'Connected', color: 'var(--success)' }]} /></Card>
             <Card title="Sales conversion funnel (leads created in period)"><Funnel data={c.funnel} /></Card>
             <Card title="Lead source performance" bodyClass="p-0">
               <table className="min-w-full text-sm"><thead><tr><th className="th">Source</th><th className="th">Leads</th><th className="th">Qualified</th><th className="th">Converted</th><th className="th">Conv. %</th></tr></thead>
