@@ -43,26 +43,26 @@ function Sidebar({ mobileOpen, setMobileOpen }) {
   return (
     <>
       {mobileOpen && <div className="fixed inset-0 z-[44] animate-fade-in bg-black/30 backdrop-blur-sm lg:hidden" onClick={() => setMobileOpen(false)} />}
-      <aside className={`sidebar-surface fixed inset-y-0 left-0 z-[45] flex w-[248px] flex-col border-r backdrop-blur-2xl backdrop-saturate-150 transition-[width,transform,background-color] duration-300 ease-spring hairline ${mini ? 'lg:w-[56px]' : 'lg:w-[188px]'} ${mobileOpen ? 'translate-x-0 shadow-sheet' : '-translate-x-full lg:translate-x-0'}`}>
-        <div className={`flex h-10 shrink-0 items-center gap-2.5 ${mini ? 'lg:justify-center lg:px-0' : ''} px-4`}>
+      <aside className={`sidebar-surface fixed inset-y-0 left-0 z-[45] flex w-[298px] flex-col border-r backdrop-blur-2xl backdrop-saturate-150 transition-[width,transform,background-color] duration-300 ease-spring hairline ${mini ? 'lg:w-[67px]' : 'lg:w-[226px]'} ${mobileOpen ? 'translate-x-0 shadow-sheet' : '-translate-x-full lg:translate-x-0'}`}>
+        <div className={`flex h-12 shrink-0 items-center gap-3 ${mini ? 'lg:justify-center lg:px-0' : ''} px-5`}>
           {branding.logo_path ? <>
-            <img src={branding.logo_path} alt="" className="h-8 w-8 rounded-[9px] object-contain" />
-            <span className={`truncate text-[15px] font-semibold tracking-[-0.02em] ${mini ? 'lg:hidden' : ''}`}>{branding.app_name}</span>
+            <img src={branding.logo_path} alt="" className="h-10 w-10 rounded-[11px] object-contain" />
+            <span className={`truncate text-[18px] font-semibold tracking-[-0.02em] ${mini ? 'lg:hidden' : ''}`}>{branding.app_name}</span>
           </> : <>
-            <BrandIcon size={30} className={mini ? '' : 'lg:hidden'} />
-            <Wordmark className={`text-[22px] ${mini ? 'lg:hidden' : ''}`} />
+            <BrandIcon size={36} className={mini ? '' : 'lg:hidden'} />
+            <Wordmark className={`text-[26px] ${mini ? 'lg:hidden' : ''}`} />
           </>}
         </div>
-        <nav className="flex-1 overflow-y-auto px-2 pt-1.5 pb-3" aria-label="Main">
+        <nav className="flex-1 overflow-y-auto px-2.5 pt-[7px] pb-4" aria-label="Main">
           {grouped.filter((g) => g.items.length).map((g, gi) => (
-            <div key={g.label || gi} className={gi ? 'mt-4' : ''}>
-              {g.label && <div className={`mb-1 px-2.5 text-[10px] font-semibold text-slate-400 dark:text-slate-500 ${mini ? 'lg:hidden' : ''}`}>{g.label}</div>}
-              {g.label && mini && <div className="mx-auto mb-2 hidden h-px w-6 bg-[var(--border)] lg:block" />}
-              <div className="space-y-px">
+            <div key={g.label || gi} className={gi ? 'mt-5' : ''}>
+              {g.label && <div className={`mb-1.5 px-3 text-xs font-semibold text-slate-400 dark:text-slate-500 ${mini ? 'lg:hidden' : ''}`}>{g.label}</div>}
+              {g.label && mini && <div className="mx-auto mb-2.5 hidden h-px w-7 bg-[var(--border)] lg:block" />}
+              <div className="space-y-[1.2px]">
                 {g.items.map(({ to, label, icon: Icon }) => (
                   <NavLink key={to} to={to} end={to === '/'} onClick={() => setMobileOpen(false)} title={mini ? label : undefined}
-                    className={({ isActive }) => `group flex h-7 items-center gap-2.5 rounded-[7px] px-2 text-[12px] font-medium transition-colors duration-150 ${mini ? 'lg:justify-center lg:px-0' : ''} ${isActive ? 'bg-brand-600 text-white dark:bg-brand-500 dark:text-[#1D1D1F]' : 'text-slate-800 surface-hover dark:text-slate-200'}`}>
-                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border border-brand-700/[0.08] bg-brand-50 text-brand-700 dark:border-brand-400/[0.16] dark:bg-brand-500/[0.16] dark:text-brand-300"><Icon size={12} strokeWidth={2.3} aria-hidden /></span>
+                    className={({ isActive }) => `group flex h-[34px] items-center gap-3 rounded-[8px] px-2.5 text-[14px] font-medium transition-colors duration-150 ${mini ? 'lg:justify-center lg:px-0' : ''} ${isActive ? 'bg-brand-600 text-white dark:bg-brand-500 dark:text-[#1D1D1F]' : 'text-slate-800 surface-hover dark:text-slate-200'}`}>
+                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] border border-brand-700/[0.08] bg-brand-50 text-brand-700 dark:border-brand-400/[0.16] dark:bg-brand-500/[0.16] dark:text-brand-300"><Icon size={14} strokeWidth={2.3} aria-hidden /></span>
                     <span className={`truncate ${mini ? 'lg:hidden' : ''}`}>{label}</span>
                   </NavLink>
                 ))}
@@ -70,8 +70,8 @@ function Sidebar({ mobileOpen, setMobileOpen }) {
             </div>
           ))}
         </nav>
-        <button className={`hidden h-9 shrink-0 items-center gap-2 border-t px-4 text-[11px] font-medium text-slate-500 transition-colors hairline hover:text-slate-900 dark:hover:text-white lg:flex ${mini ? 'justify-center px-0' : ''}`} onClick={() => setCollapsed(!collapsed)} aria-label="Toggle sidebar">
-          {mini ? <PanelLeftOpen size={16} /> : <><PanelLeftClose size={16} />Hide sidebar</>}
+        <button className={`hidden h-11 shrink-0 items-center gap-2.5 border-t px-5 text-[13px] font-medium text-slate-500 transition-colors hairline hover:text-slate-900 dark:hover:text-white lg:flex ${mini ? 'justify-center px-0' : ''}`} onClick={() => setCollapsed(!collapsed)} aria-label="Toggle sidebar">
+          {mini ? <PanelLeftOpen size={19} /> : <><PanelLeftClose size={19} />Hide sidebar</>}
         </button>
       </aside>
     </>
@@ -192,7 +192,7 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen">
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
-      <div className={`transition-[padding] duration-300 ease-spring ${collapsed ? 'lg:pl-[56px]' : 'lg:pl-[188px]'}`}>
+      <div className={`transition-[padding] duration-300 ease-spring ${collapsed ? 'lg:pl-[67px]' : 'lg:pl-[226px]'}`}>
         {capabilities && capabilities.demo && <div className="flex items-center justify-center gap-2 bg-amber-500/[0.14] px-4 py-1.5 text-center text-[12px] font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-200"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />Mock mode — calls, incoming calls, recordings and dashboard figures are simulated demonstration data. No real calls are placed.</div>}
         <Header onMenu={() => setMobileOpen(true)} />
         <main className="mx-auto max-w-[1600px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pt-8"><Outlet /></main>
