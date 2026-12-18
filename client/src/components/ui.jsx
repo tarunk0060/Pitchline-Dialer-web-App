@@ -56,7 +56,7 @@ const STAT_ICON = {
 export function StatCard({ label, value, hint, icon: Icon, tone = 'blue', onClick }) {
   const Comp = onClick ? 'button' : 'div';
   return (
-    <Comp onClick={onClick} className={`card flex flex-col gap-2 p-3 text-left transition-transform duration-200 ease-apple ${onClick ? 'hover:-translate-y-0.5 active:scale-[0.98]' : ''}`}>
+    <Comp onClick={onClick} className={`card flex flex-col gap-2 p-3 text-left ${onClick ? 'transition-transform duration-200 ease-apple active:scale-[0.98]' : ''}`}>
       <div className="flex items-center gap-2">
         {Icon && <Icon size={17} strokeWidth={1.8} className={STAT_ICON[tone] || STAT_ICON.blue} aria-hidden />}
         <div className="min-w-0 text-[11px] font-medium leading-tight text-slate-500 dark:text-slate-400">{label}</div>
