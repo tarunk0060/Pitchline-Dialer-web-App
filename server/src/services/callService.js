@@ -211,6 +211,9 @@ async function initiateOutbound(user, { phone: rawPhone, leadId, contactId, camp
 
   const extension = user.extension || (config.telephonyMode === 'mock' ? `mock-${user.id}` : null);
   if (config.telephonyMode === 'live' && !user.extension) throw new ApiError(422, 'No Vonage extension is mapped to your account. Ask an administrator to associate one.', 'NO_EXTENSION');
+  if (config.telephonyMode === 'live' && user.model.extension?.is_demo) {
+    throw new ApiError(422, 'Your account is mapped to a demo extension. Import a real Vonage extension and assign it to your employee account before placing live calls.', 'DEMO_EXTENSION');
+  }
 
   const call = await m.sequelize.transaction(async (transaction) => {
     await m.User.findByPk(user.id, { transaction, lock: transaction.LOCK.UPDATE }); // serialise call creation per agent
@@ -271,7 +274,13 @@ async function control(user, callId, action, params = {}) {
   switch (action) {
     case 'hangup':
       if (call.status !== 'ending') await transition(call.id, 'ending', { source: 'user' });
-      await provider.hangup(call);
+      if (provider.name === 'vonage' && !call.provider_call_id) break;
+      try {
+        await provider.hangup(call);
+      } catch (err) {
+        if (!(err.api === 'telephony' && err.status === 404)) throw err;
+      }
+      await transition(call.id, call.answered_at ? 'completed' : 'unanswered', { source: 'user', endReason: 'agent_hangup' });
       break;
     case 'reject':
       if (call.direction !== 'inbound' || call.status !== 'ringing') throw ApiError.conflict('Only ringing incoming calls can be rejected');

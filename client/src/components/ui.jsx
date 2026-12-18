@@ -46,7 +46,7 @@ export function Card({ title, actions, children, className = '', bodyClass = 'p-
 
 /* Dashboard stat glyphs: plain line icons with semantic Pitchline colours. */
 const STAT_ICON = {
-  blue: 'text-[#13203A] dark:text-slate-200',
+  blue: 'text-brand-600 dark:text-brand-400',
   green: 'text-green-600 dark:text-green-400',
   red: 'text-red-600 dark:text-red-400',
   amber: 'text-amber-600 dark:text-amber-400',
@@ -56,14 +56,14 @@ const STAT_ICON = {
 export function StatCard({ label, value, hint, icon: Icon, tone = 'blue', onClick }) {
   const Comp = onClick ? 'button' : 'div';
   return (
-    <Comp onClick={onClick} className={`card flex flex-col gap-3 p-4 text-left transition-transform duration-200 ease-apple ${onClick ? 'hover:-translate-y-0.5 active:scale-[0.98]' : ''}`}>
+    <Comp onClick={onClick} className={`card flex flex-col gap-2 p-3 text-left transition-transform duration-200 ease-apple ${onClick ? 'hover:-translate-y-0.5 active:scale-[0.98]' : ''}`}>
       <div className="flex items-center gap-2">
-        {Icon && <Icon size={21} strokeWidth={1.8} className={STAT_ICON[tone] || STAT_ICON.blue} aria-hidden />}
-        <div className="min-w-0 text-[13px] font-medium leading-tight text-slate-500 dark:text-slate-400">{label}</div>
+        {Icon && <Icon size={17} strokeWidth={1.8} className={STAT_ICON[tone] || STAT_ICON.blue} aria-hidden />}
+        <div className="min-w-0 text-[11px] font-medium leading-tight text-slate-500 dark:text-slate-400">{label}</div>
       </div>
       <div>
-        <div className="text-[26px] font-semibold leading-none tracking-[-0.025em] tabular-nums text-[#13203A] dark:text-white">{value ?? '—'}</div>
-        {hint && <div className="mt-1.5 truncate text-[12px] text-slate-500 dark:text-slate-400">{hint}</div>}
+        <div className="text-[21px] font-semibold leading-none tracking-[-0.025em] tabular-nums text-brand-700 dark:text-white">{value ?? '—'}</div>
+        {hint && <div className="mt-1 truncate text-[10px] text-slate-500 dark:text-slate-400">{hint}</div>}
       </div>
     </Comp>
   );
@@ -74,7 +74,7 @@ export function PageHeader({ title, subtitle, actions }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[30px] font-bold leading-[1.1] tracking-[-0.03em] text-slate-900 dark:text-white sm:text-[34px]">{title}</h1>
+        <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.03em] text-slate-900 dark:text-white sm:text-[30px]">{title}</h1>
         {subtitle && <div className="mt-1.5 text-[15px] text-slate-500 dark:text-slate-400">{subtitle}</div>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

@@ -7,6 +7,7 @@ const config = require('../src/config');
 const auth = require('../src/integrations/vonage/auth');
 const { request } = require('../src/integrations/vonage/httpClient');
 const telephony = require('../src/integrations/vonage/telephony');
+const callSync = require('../src/integrations/vonage/callSync');
 const reports = require('../src/integrations/vonage/reports');
 const vis = require('../src/integrations/vonage/integrationSuite');
 const india = require('../src/integrations/vonage/callRecordingIndia');
@@ -22,7 +23,18 @@ describe('Vonage integration layer (stubbed HTTP)', () => {
   let calls;
   beforeEach(async () => {
     calls = [];
-    Object.assign(config.vonage, { clientId: 'ck', clientSecret: 'cs', username: 'integration.user', password: 'pw', accountId: '12345', apiBaseUrl: 'https://api.vonage.com', tokenUrl: 'https://api.vonage.com/token' });
+    Object.assign(config.vonage, {
+      clientId: 'ck', clientSecret: 'cs', username: 'integration.user', password: 'pw', accountId: '12345',
+      apiBaseUrl: 'https://api.vonage.com', tokenUrl: 'https://api.vonage.com/token',
+      apiEndpoints: {
+        callRecording: 'https://api.auth.prod.vonagenetworks.net/t/vbc.prod/call_recording/v1',
+        callRecordingIndia: 'https://api.auth.prod.vonagenetworks.net/t/vbc.prod/call_recording_india/v1',
+        provisioning: 'https://api.auth.prod.vonagenetworks.net/t/vbc.prod/provisioning/v1',
+        reports: 'https://api.auth.prod.vonagenetworks.net/t/vbc.prod/reports/v1',
+        telephony: 'https://api.auth.prod.vonagenetworks.net/t/vbc.prod/telephony/v3',
+        vis: 'https://api.auth.prod.vonagenetworks.net/t/vbc.prod/vis/v1',
+      },
+    });
     auth._reset();
     await m.IntegrationToken.destroy({ where: {} });
   });
@@ -43,10 +55,18 @@ describe('Vonage integration layer (stubbed HTTP)', () => {
     expect(form.get('grant_type')).toBe('password');
     expect(form.get('scope')).toBe('openid');
     expect(form.get('username')).toBe('integration.user@vbc.prod');
-    expect(calls[1].url).toBe('https://api.vonage.com/t/vbc.prod/telephony/v3/cc/accounts/12345/calls?page_size=100&order=desc');
+    expect(calls[1].url).toBe('https://api.auth.prod.vonagenetworks.net/t/vbc.prod/telephony/v3/cc/accounts/12345/calls?page_size=100&order=desc');
     expect(calls[1].opts.headers.Authorization).toBe('Bearer AT1');
     const row = await m.IntegrationToken.findOne({ where: { provider: 'vonage' } });
     expect(row.access_token_enc).not.toContain('AT1');
+  });
+
+  it('appends the VBC tenant realm when the configured username contains an email domain', async () => {
+    config.vonage.username = 'agent@gmail.com';
+    stub((url) => (url.endsWith('/token') ? json(200, { access_token: 'AT1', refresh_token: 'RT1', expires_in: 86400 }) : json(200, { _embedded: { calls: [] } })));
+    await telephony.listActiveCalls();
+    const tokenCall = calls.find((c) => c.url.endsWith('/token'));
+    expect(new URLSearchParams(tokenCall.opts.body).get('username')).toBe('agent@gmail.com@vbc.prod');
   });
 
   it('refreshes with the single-use refresh token when the access token expires', async () => {
@@ -97,10 +117,10 @@ describe('Vonage integration layer (stubbed HTTP)', () => {
     stub((url) => (url.endsWith('/token') ? json(200, { access_token: 'AT', refresh_token: 'RT', expires_in: 86400 }) : json(200, { _embedded: { call_logs: [] } })));
     await reports.listCallLogs({ start: new Date('2026-12-01T00:00:00Z'), end: new Date('2026-12-02T00:00:00Z'), direction: 'Inbound' });
     const u = new URL(calls[1].url);
-    expect(u.pathname).toBe('/t/vbc.prod/reports/accounts/12345/call-logs');
+    expect(u.pathname).toBe('/t/vbc.prod/reports/v1/accounts/12345/call-logs');
     expect(u.searchParams.get('start:gte')).toBe('2026-12-01 00:00:00');
     await india.downloadAudio({ recordingId: 193228 });
-    expect(calls[2].url).toBe('https://api.vonage.com/t/vbc.prod/call_recording_india/api/audio/recording/193228');
+    expect(calls[2].url).toBe('https://api.auth.prod.vonagenetworks.net/t/vbc.prod/call_recording_india/v1/api/audio/recording/193228');
     const log = reports.normalizeCallLog({ id: 9, start: '2026-12-01T10:00:00Z', end: '2026-12-01T10:02:00Z', length: 120, direction: 'Outbound', from: '101', to: '+919800000001', result: 'Answered', recorded: true, source_extension: 101 });
     expect(log).toMatchObject({ reportId: '9', status: 'completed', direction: 'outbound', extension: '101', lengthSeconds: 120, recorded: true });
     expect(reports.mapResult({ result: 'Missed', length: 0 })).toBe('unanswered');
@@ -111,6 +131,9 @@ describe('Vonage integration layer (stubbed HTTP)', () => {
     const c = telephony.normalizeCall({ id: 'c1', direction: 'outbound', legs: [{ id: 'l1', status: 'on-call', state: 'held', from: { type: 'extension', destination: '101' } }, { id: 'l2', status: 'on-call', to: { type: 'pstn', destination: '+9198' } }] });
     expect(c.status).toBe('on_hold');
     expect(c.legs[0].extension).toBe('101');
+    const flat = telephony.normalizeCall({ call_id: 'c3', direction: 'outbound', status: 'on-call', legs: [{ leg_id: 'l3', status: 'on-call', from: '405', to: '+919699999620' }] });
+    expect(flat.legs[0]).toMatchObject({ id: 'l3', from: '405', to: '+919699999620' });
+    expect(callSync.extensionForLeg(flat.legs[0], new Map([['405', 1]]))).toBe('405');
     expect(telephony.normalizeCall({ id: 'c2', status: 'ringing' }).status).toBe('ringing');
     expect(vis.mapState({ state: 'DETACHED', answerTime: 1 })).toBe('completed');
     expect(vis.mapState({ state: 'DETACHED' })).toBe('unanswered');

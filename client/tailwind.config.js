@@ -3,7 +3,7 @@
 /*
  * Pitchline palette.
  * Light mode uses the clean cool-grey palette from the brand guide. Dark mode keeps the
- * app's existing neutral backgrounds and uses the Pitchline orange/navy accents.
+ * app's existing neutral backgrounds and uses the Pitchline blue/navy accents.
  * Shades 600+ are darkened enough to carry white text / sit on white at WCAG AA contrast.
  */
 export default {
@@ -13,10 +13,10 @@ export default {
     extend: {
       colors: {
         slate: { 50: '#F6F7F9', 100: '#F0F2F5', 200: '#E5E7EB', 300: '#D1D5DB', 400: '#9AA7BF', 500: '#4B5563', 600: '#374151', 700: '#2A3448', 800: '#232323', 900: '#1c1c1e', 950: '#000000' },
-        brand: { 50: '#FFF1E8', 100: '#FDE1CF', 200: '#FBBDA1', 300: '#F99A72', 400: '#F97316', 500: '#F97316', 600: '#E8590C', 700: '#C2410C', 800: '#9A3412', 900: '#13203A', 950: '#0B1220' },
+        brand: { 50: '#EFF6FF', 100: '#DBEAFE', 200: '#BFDBFE', 300: '#93C5FD', 400: '#60A5FA', 500: '#2563EB', 600: '#1D4ED8', 700: '#1E40AF', 800: '#1E3A8A', 900: '#172554', 950: '#0B1220' },
         green: { 50: '#EDF8F1', 100: '#D8F0DE', 200: '#B1E1BF', 300: '#86D59C', 400: '#4ADE80', 500: '#15803D', 600: '#166534', 700: '#14532D', 800: '#166534', 900: '#14532D', 950: '#052E16' },
         red: { 50: '#FEF2F2', 100: '#FEE2E2', 200: '#FECACA', 300: '#FCA5A5', 400: '#F87171', 500: '#EF4444', 600: '#B91C1C', 700: '#991B1B', 800: '#7F1D1D', 900: '#450A0A', 950: '#2A0505' },
-        amber: { 50: '#FFF7ED', 100: '#FFEDD5', 200: '#FED7AA', 300: '#FDBA74', 400: '#FB923C', 500: '#F97316', 600: '#EA580C', 700: '#C2410C', 800: '#9A3412', 900: '#7C2D12', 950: '#431407' },
+        amber: { 50: '#FFFBEB', 100: '#FEF3C7', 200: '#FDE68A', 300: '#FCD34D', 400: '#FBBF24', 500: '#F59E0B', 600: '#D97706', 700: '#B45309', 800: '#92400E', 900: '#78350F', 950: '#451A03' },
         // extra system tints, used for sidebar / stat icon tiles
         sys: { teal: '#30b0c7', cyan: '#32ade6', indigo: '#5856d6', purple: '#af52de', pink: '#ff2d55', yellow: '#ffcc00', mint: '#00c7be', gray: '#8e8e93' },
       },

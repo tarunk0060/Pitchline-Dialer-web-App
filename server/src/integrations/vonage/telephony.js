@@ -19,29 +19,29 @@
 const config = require('../../config');
 const { request, embeddedList } = require('./httpClient');
 
-const BASE = '/t/vbc.prod/telephony/v3';
+const BASE = () => config.vonage.apiEndpoints?.telephony || 'https://api.auth.prod.vonagenetworks.net/t/vbc.prod/telephony/v3';
 const acct = () => encodeURIComponent(config.vonage.accountId);
 const api = 'telephony';
 
 const listActiveCalls = ({ extension, pageSize = 100, order = 'desc' } = {}) =>
-  request({ api, path: `${BASE}/cc/accounts/${acct()}/calls`, query: { extension, page_size: pageSize, order } });
+  request({ api, path: `${BASE()}/cc/accounts/${acct()}/calls`, query: { extension, page_size: pageSize, order } });
 
-const getCall = (callId) => request({ api, path: `${BASE}/cc/accounts/${acct()}/calls/${encodeURIComponent(callId)}` });
+const getCall = (callId) => request({ api, path: `${BASE()}/cc/accounts/${acct()}/calls/${encodeURIComponent(callId)}` });
 
 /**
  * Click-to-dial: Vonage first rings the agent's extension/device, then connects the PSTN destination.
  * NOT retried automatically (non-idempotent) — see httpClient.
  */
 const createClickToDialCall = ({ fromExtension, toNumber }) => request({
-  api, method: 'POST', path: `${BASE}/cc/accounts/${acct()}/calls`, idempotent: false,
+  api, method: 'POST', path: `${BASE()}/cc/accounts/${acct()}/calls`, idempotent: false,
   body: { from: { destination: String(fromExtension), type: 'extension' }, to: { destination: String(toNumber), type: 'pstn' }, type: 'click2dial' },
 });
 
-const updateCall = (callId, body) => request({ api, method: 'PUT', path: `${BASE}/cc/accounts/${acct()}/calls/${encodeURIComponent(callId)}`, body, idempotent: false });
-const deleteCall = (callId) => request({ api, method: 'DELETE', path: `${BASE}/cc/accounts/${acct()}/calls/${encodeURIComponent(callId)}`, idempotent: true });
-const listLegs = (callId) => request({ api, path: `${BASE}/cc/accounts/${acct()}/calls/${encodeURIComponent(callId)}/legs` });
-const updateLeg = (callId, legId, body) => request({ api, method: 'PUT', path: `${BASE}/cc/accounts/${acct()}/calls/${encodeURIComponent(callId)}/legs/${encodeURIComponent(legId)}`, body, idempotent: false });
-const listDevices = ({ pageSize = 100 } = {}) => request({ api, path: `${BASE}/registration/accounts/${acct()}/devices`, query: { page_size: pageSize } });
+const updateCall = (callId, body) => request({ api, method: 'PUT', path: `${BASE()}/cc/accounts/${acct()}/calls/${encodeURIComponent(callId)}`, body, idempotent: false });
+const deleteCall = (callId) => request({ api, method: 'DELETE', path: `${BASE()}/cc/accounts/${acct()}/calls/${encodeURIComponent(callId)}`, idempotent: true });
+const listLegs = (callId) => request({ api, path: `${BASE()}/cc/accounts/${acct()}/calls/${encodeURIComponent(callId)}/legs` });
+const updateLeg = (callId, legId, body) => request({ api, method: 'PUT', path: `${BASE()}/cc/accounts/${acct()}/calls/${encodeURIComponent(callId)}/legs/${encodeURIComponent(legId)}`, body, idempotent: false });
+const listDevices = ({ pageSize = 100 } = {}) => request({ api, path: `${BASE()}/registration/accounts/${acct()}/devices`, query: { page_size: pageSize } });
 
 /** Lightweight connectivity check used by the API connection test page. */
 const healthCheck = async () => { await listActiveCalls({ pageSize: 1 }); return { ok: true }; };
@@ -62,6 +62,8 @@ function normalizeCall(raw) {
     id: l.id || l.leg_id || null,
     status: STATUS_MAP[String(l.status || '').toLowerCase()] || null,
     held: String(l.state || '').toLowerCase() === 'held',
+    from: endpoint(l.from),
+    to: endpoint(l.to),
     extension: String(l.extension || (l.from && l.from.type === 'extension' ? endpoint(l.from) : '') || (l.to && l.to.type === 'extension' ? endpoint(l.to) : '') || ''),
     number: endpoint(l.to) || endpoint(l.from),
     raw: l,

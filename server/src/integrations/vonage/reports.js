@@ -12,14 +12,14 @@ const { DateTime } = require('luxon');
 const config = require('../../config');
 const { request, embeddedList } = require('./httpClient');
 
-const BASE = '/t/vbc.prod/reports';
+const BASE = () => config.vonage.apiEndpoints?.reports || 'https://api.auth.prod.vonagenetworks.net/t/vbc.prod/reports/v1';
 const api = 'reports';
 const acct = () => encodeURIComponent(config.vonage.accountId);
 const fmt = (d) => (d ? DateTime.fromJSDate(new Date(d)).toUTC().toFormat('yyyy-MM-dd HH:mm:ss') : undefined);
 
 function listCallLogs({ start, end, page = 1, pageSize = 100, direction } = {}) {
   return request({
-    api, path: `${BASE}/accounts/${acct()}/call-logs`,
+    api, path: `${BASE()}/accounts/${acct()}/call-logs`,
     query: { 'start:gte': fmt(start), 'start:lte': fmt(end), page, page_size: pageSize, direction },
   });
 }

@@ -55,7 +55,7 @@ VONAGE_ACCOUNT_ID=<account id>
 VONAGE_RECORDING_API=india                    # or: global
 # keep the defaults unless Vonage tells you otherwise
 VONAGE_TOKEN_URL=https://api.vonage.com/token
-VONAGE_API_BASE_URL=https://api.vonage.com
+VONAGE_API_BASE_URL=https://api.auth.prod.vonagenetworks.net
 VONAGE_CALL_RECORDING_URL=https://api.auth.prod.vonagenetworks.net/t/vbc.prod/call_recording/v1
 VONAGE_CALL_RECORDING_INDIA_URL=https://api.auth.prod.vonagenetworks.net/t/vbc.prod/call_recording_india/v1
 VONAGE_PROVISIONING_URL=https://api.auth.prod.vonagenetworks.net/t/vbc.prod/provisioning/v1

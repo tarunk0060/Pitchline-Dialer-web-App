@@ -4,8 +4,8 @@
 
 /*
  * Pitchline base layer.
- * Clean light surfaces use cool greys and orange actions; dark mode keeps the app's
- * existing neutral backgrounds while Pitchline orange is used for accents.
+ * Clean light surfaces use cool greys and blue actions; dark mode keeps the app's
+ * existing neutral backgrounds while Pitchline blue is used for accents.
  */
 @layer base {
   html {
@@ -19,10 +19,10 @@
   html.dark { color-scheme: dark; }
   body { @apply bg-slate-50 text-[14px] leading-[1.45] tracking-[-0.006em] text-slate-900 dark:bg-slate-950 dark:text-slate-100; }
   h1, h2, h3 { letter-spacing: -0.022em; }
-  ::selection { background: rgba(232, 89, 12, 0.22); }
-  :focus-visible { outline: 3px solid rgba(232, 89, 12, 0.55); outline-offset: 2px; border-radius: 8px; }
-  :where(input[type='checkbox'], input[type='radio']) { accent-color: #E8590C; width: 1rem; height: 1rem; }
-  :where(html.dark) :where(input[type='checkbox'], input[type='radio']) { accent-color: #F97316; }
+  ::selection { background: rgba(37, 99, 235, 0.22); }
+  :focus-visible { outline: 3px solid rgba(37, 99, 235, 0.55); outline-offset: 2px; border-radius: 8px; }
+  :where(input[type='checkbox'], input[type='radio']) { accent-color: #1D4ED8; width: 1rem; height: 1rem; }
+  :where(html.dark) :where(input[type='checkbox'], input[type='radio']) { accent-color: #2563EB; }
   select.input {
     appearance: none;
     padding-right: 2rem;
@@ -55,7 +55,7 @@
   .hairline { @apply border-black/[0.08] dark:border-white/[0.08]; }
   .popover { @apply glass-strong bg-white/95 dark:bg-[#232325]/[0.97] animate-pop-in rounded-xl shadow-pop dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),0_10px_30px_-5px_rgba(0,0,0,0.6)]; }
 
-  /* fields: clean web style — white, soft hairline, generous radius, orange focus halo */
+  /* fields: clean web style — white, soft hairline, generous radius, blue focus halo */
   .input { @apply block w-full rounded-[10px] border border-black/[0.12] bg-white px-3 py-[7px] text-[14px] text-slate-900 placeholder-slate-400 shadow-[inset_0_0.5px_1px_rgba(0,0,0,0.04)] transition-[border-color,box-shadow] duration-150 ease-apple focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-brand-500 dark:focus:ring-brand-500/25 dark:disabled:bg-white/[0.03]; }
   .input-filled { @apply border-transparent bg-black/[0.05] shadow-none focus:bg-white dark:border-transparent dark:bg-white/[0.08] dark:focus:bg-white/[0.1]; }
   .input-lg { @apply rounded-xl px-4 py-3 text-[17px]; }

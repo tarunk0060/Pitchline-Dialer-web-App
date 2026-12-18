@@ -51,7 +51,7 @@ const config = {
     // OAuth (Vonage API Platform). Token endpoint documented at
     // https://developer.vonage.com/vonage-business-cloud/getting-started/create-an-access-token
     tokenUrl: process.env.VONAGE_TOKEN_URL || 'https://api.vonage.com/token',
-    apiBaseUrl: (process.env.VONAGE_API_BASE_URL || 'https://api.vonage.com').replace(/\/$/, ''),
+    apiBaseUrl: (process.env.VONAGE_API_BASE_URL || 'https://api.auth.prod.vonagenetworks.net').replace(/\/$/, ''),
     apiEndpoints: {
       callRecording: (process.env.VONAGE_CALL_RECORDING_URL || 'https://api.auth.prod.vonagenetworks.net/t/vbc.prod/call_recording/v1').replace(/\/$/, ''),
       callRecordingIndia: (process.env.VONAGE_CALL_RECORDING_INDIA_URL || 'https://api.auth.prod.vonagenetworks.net/t/vbc.prod/call_recording_india/v1').replace(/\/$/, ''),

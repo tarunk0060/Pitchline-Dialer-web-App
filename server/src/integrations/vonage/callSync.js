@@ -23,6 +23,10 @@ const callRecordingIndia = require('./callRecordingIndia');
 const ACTIVE = ['initiating', 'ringing', 'connected', 'on_hold', 'ending'];
 const missCounts = new Map();
 const digits = (v) => String(v || '').replace(/\D/g, '').slice(-10);
+function extensionForLeg(leg, extToUser) {
+  const found = [leg.extension, leg.from, leg.to].find((value) => value != null && extToUser.has(String(value)));
+  return found == null ? null : String(found);
+}
 
 async function syncLog(api, operation, fn, { triggeredBy, windowStart, windowEnd } = {}) {
   const { ApiSyncLog } = require('../../models');
@@ -53,22 +57,29 @@ async function pollActiveCalls() {
     const seen = new Set();
     for (const pc of active) {
       if (!pc.id) continue;
-      const leg = pc.legs.find((l) => extToUser.has(l.extension)) || null;
+      const leg = pc.legs.find((l) => extensionForLeg(l, extToUser)) || null;
+      const extension = leg ? extensionForLeg(leg, extToUser) : null;
       let call = await m.CallLog.findOne({ where: { provider: 'vonage', provider_call_id: pc.id } });
       if (!call && leg) {
-        const userId = extToUser.get(leg.extension);
+        const userId = extToUser.get(extension);
         if (pc.direction === 'outbound') {
           // Link an app-initiated click-to-dial call whose id was not echoed by the create request.
-          const recent = await m.CallLog.findAll({ where: { provider: 'vonage', user_id: userId, provider_call_id: null, direction: 'outbound', status: { [Op.in]: ['initiating', 'ringing', 'failed'] }, started_at: { [Op.gte]: new Date(Date.now() - 180000) } }, order: [['started_at', 'DESC']] });
+          const recent = await m.CallLog.findAll({ where: { provider: 'vonage', user_id: userId, provider_call_id: null, direction: 'outbound', status: { [Op.in]: ['initiating', 'ringing', 'ending', 'failed'] }, started_at: { [Op.gte]: new Date(Date.now() - 180000) } }, order: [['started_at', 'DESC']] });
           call = recent.find((c) => pc.legs.some((l) => digits(l.number) && digits(l.number) === digits(c.customer_number))) || recent[0] || null;
           if (call) await call.update({ provider_call_id: pc.id, provider_leg_id: leg.id || null });
         } else {
           const other = pc.legs.find((l) => l !== leg);
-          call = await callService.createInbound({ provider: 'vonage', providerCallId: pc.id, extension: leg.extension, number: (other && other.number) || pc.from });
+          call = await callService.createInbound({ provider: 'vonage', providerCallId: pc.id, extension, number: (other && other.number) || pc.from });
         }
       }
       if (!call) continue;
       seen.add(call.id); missCounts.delete(call.id);
+      if (call.status === 'ending') {
+        if (!call.provider_call_id) await call.update({ provider_call_id: pc.id, provider_leg_id: leg && leg.id });
+        try { await telephony.deleteCall(pc.id); } catch (err) { if (err.status !== 404) throw err; }
+        await callService.transition(call.id, call.answered_at ? 'completed' : 'unanswered', { source: 'telephony_poll', endReason: 'agent_hangup', idempotencyKey: `poll:${pc.id}:agent_hangup` });
+        continue;
+      }
       const status = pc.status === 'connected' && leg && leg.held ? 'on_hold' : pc.status;
       if (status && status !== call.status && ACTIVE.includes(call.status)) {
         await callService.transition(call.id, status, { source: 'telephony_poll', idempotencyKey: `poll:${pc.id}:${status}:${Date.now()}`, payload: { status: pc.status, callState: pc.callState } });
@@ -79,7 +90,11 @@ async function pollActiveCalls() {
     for (const c of localActive) {
       if (seen.has(c.id)) continue;
       if (!c.provider_call_id) {
-        if (Date.now() - c.started_at.getTime() > 120000) await callService.transition(c.id, 'failed', { source: 'telephony_poll', endReason: 'not_found_at_provider' });
+        if (c.status === 'ending') {
+          await callService.transition(c.id, c.answered_at ? 'completed' : 'unanswered', { source: 'telephony_poll', endReason: 'ended_at_provider' });
+        } else if (Date.now() - c.started_at.getTime() > 120000) {
+          await callService.transition(c.id, 'failed', { source: 'telephony_poll', endReason: 'not_found_at_provider' });
+        }
         continue;
       }
       const n = (missCounts.get(c.id) || 0) + 1; missCounts.set(c.id, n);
@@ -289,4 +304,4 @@ async function renewVisWebhooks() {
   return { renewed };
 }
 
-module.exports = { pollActiveCalls, syncReports, syncRecordings, syncExtensions, syncDeviceStatus, testConnections, registerVisWebhook, renewVisWebhooks, upsertFromReport };
+module.exports = { pollActiveCalls, syncReports, syncRecordings, syncExtensions, syncDeviceStatus, testConnections, registerVisWebhook, renewVisWebhooks, upsertFromReport, extensionForLeg };

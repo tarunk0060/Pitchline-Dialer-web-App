@@ -12,7 +12,7 @@
 const config = require('../../config');
 const { request, embeddedList, assertTrustedUrl } = require('./httpClient');
 
-const BASE = '/t/vbc.prod/call_recording/api';
+const BASE = () => `${config.vonage.apiEndpoints?.callRecording || 'https://api.auth.prod.vonagenetworks.net/t/vbc.prod/call_recording/v1'}/api`;
 const api = 'call_recording';
 const acct = () => encodeURIComponent(config.vonage.accountId);
 
@@ -20,11 +20,11 @@ const iso = (d) => (d ? new Date(d).toISOString().replace(/\.\d{3}Z$/, 'Z') : un
 
 function listCompanyRecordings({ start, end, extension, callId, direction, page = 1, pageSize = 100, order = 'start:DESC' } = {}) {
   return request({
-    api, path: `${BASE}/accounts/${acct()}/company_call_recordings`,
+    api, path: `${BASE()}/accounts/${acct()}/company_call_recordings`,
     query: { 'start:gte': iso(start), 'start:lte': iso(end), extension, call_id: callId, call_direction: direction, page, page_size: pageSize, order },
   });
 }
-const getCompanyRecording = (id) => request({ api, path: `${BASE}/accounts/${acct()}/company_call_recordings/${encodeURIComponent(id)}` });
+const getCompanyRecording = (id) => request({ api, path: `${BASE()}/accounts/${acct()}/company_call_recordings/${encodeURIComponent(id)}` });
 
 /** Download audio via the documented `download_url`. Only URLs on the configured Vonage API host are accepted. */
 async function downloadAudio({ downloadUrl }) {

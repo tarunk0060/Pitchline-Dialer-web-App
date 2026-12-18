@@ -16,7 +16,12 @@ const SKEW_MS = 5 * 60 * 1000;
 let cache = null; // { accessToken, accessExpiresAt, refreshToken, refreshExpiresAt }
 let inflight = null; // single-flight: refresh tokens are single-use, never refresh concurrently
 
-function vbcUsername(u) { return /@vbc\.prod$/i.test(u) ? u : `${u}@vbc.prod`; }
+function vbcUsername(u) {
+  const username = String(u || '').trim();
+  if (!username) return username;
+  if (/@vbc\.prod$/i.test(username)) return username;
+  return `${username}@vbc.prod`;
+}
 function isConfigured() {
   const v = config.vonage;
   return Boolean(v.clientId && v.clientSecret && v.username && v.password && v.accountId);

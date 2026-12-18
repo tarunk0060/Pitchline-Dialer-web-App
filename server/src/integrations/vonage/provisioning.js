@@ -14,16 +14,16 @@
 const config = require('../../config');
 const { request, embeddedList } = require('./httpClient');
 
-const BASE = '/t/vbc.prod/provisioning/api';
+const BASE = () => `${config.vonage.apiEndpoints?.provisioning || 'https://api.auth.prod.vonagenetworks.net/t/vbc.prod/provisioning/v1'}/api`;
 const api = 'provisioning';
 const acct = () => encodeURIComponent(config.vonage.accountId);
 
-const getAccount = () => request({ api, path: `${BASE}/accounts/${acct()}` });
-const listLocations = () => request({ api, path: `${BASE}/accounts/${acct()}/locations` });
-const listExtensions = ({ page = 1, pageSize = 100 } = {}) => request({ api, path: `${BASE}/accounts/${acct()}/extensions`, query: { page, page_size: pageSize } });
-const getExtension = (externalId) => request({ api, path: `${BASE}/accounts/${acct()}/extensions/${encodeURIComponent(externalId)}` });
-const listUsers = ({ page = 1, pageSize = 100 } = {}) => request({ api, path: `${BASE}/accounts/${acct()}/users`, query: { page, page_size: pageSize } });
-const getUser = (userId) => request({ api, path: `${BASE}/accounts/${acct()}/users/${encodeURIComponent(userId)}` });
+const getAccount = () => request({ api, path: `${BASE()}/accounts/${acct()}` });
+const listLocations = () => request({ api, path: `${BASE()}/accounts/${acct()}/locations` });
+const listExtensions = ({ page = 1, pageSize = 100 } = {}) => request({ api, path: `${BASE()}/accounts/${acct()}/extensions`, query: { page, page_size: pageSize } });
+const getExtension = (externalId) => request({ api, path: `${BASE()}/accounts/${acct()}/extensions/${encodeURIComponent(externalId)}` });
+const listUsers = ({ page = 1, pageSize = 100 } = {}) => request({ api, path: `${BASE()}/accounts/${acct()}/users`, query: { page, page_size: pageSize } });
+const getUser = (userId) => request({ api, path: `${BASE()}/accounts/${acct()}/users/${encodeURIComponent(userId)}` });
 
 /** Fetch every extension across pages. */
 async function listAllExtensions({ maxPages = 50 } = {}) {

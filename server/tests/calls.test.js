@@ -1,6 +1,7 @@
 const { login, waitFor } = require('./helpers');
 const m = require('../src/models');
 const callService = require('../src/services/callService');
+const config = require('../src/config');
 
 const callStatus = async (id) => (await m.CallLog.findByPk(id)).status;
 async function clearAgent(userId) {
@@ -23,6 +24,23 @@ describe('mock telephony call lifecycle', () => {
     expect(r.body.data.demo).toBe(true);
     expect(r.body.data.enabled.outbound).toBe(true);
     expect(r.body.data.enabled.listen).toBe(false);
+  });
+
+  it('blocks live calls from demo-only extensions', async () => {
+    const previousMode = config.telephonyMode;
+    const extension = await m.VonageExtension.findOne({ where: { user_id: agent.user.id } });
+    expect(extension).toBeTruthy();
+    const previousDemoFlag = extension.is_demo;
+    await extension.update({ is_demo: true });
+    config.telephonyMode = 'live';
+    try {
+      const r = await agent.post('/api/calls/dial').send({ phone: '+919812345678' });
+      expect(r.status).toBe(422);
+      expect(r.body.error.code).toBe('DEMO_EXTENSION');
+    } finally {
+      config.telephonyMode = previousMode;
+      await extension.update({ is_demo: previousDemoFlag });
+    }
   });
 
   it('places an outbound call that progresses via provider events, blocks duplicates, and hangs up', async () => {

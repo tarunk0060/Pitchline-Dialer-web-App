@@ -16,24 +16,25 @@
  * integration user, VIS call control only applies to that user's own calls, so the app uses the
  * account-scoped Telephony API for per-agent click-to-dial and uses VIS for user info, events and webhooks.
  */
+const config = require('../../config');
 const { request, embeddedList } = require('./httpClient');
 
-const BASE = '/t/vbc.prod/vis/v1/self';
+const BASE = () => `${config.vonage.apiEndpoints?.vis || 'https://api.auth.prod.vonagenetworks.net/t/vbc.prod/vis/v1'}/self`;
 const api = 'integration_suite';
 
-const getSelf = () => request({ api, path: `${BASE}/` });
-const getAccount = () => request({ api, path: `${BASE}/account` });
-const listCalls = ({ direction, offset = 0, size = 20, order = 'DESC' } = {}) => request({ api, path: `${BASE}/calls`, query: { direction, offset, size, order } });
-const getCall = (id) => request({ api, path: `${BASE}/calls/${encodeURIComponent(id)}` });
+const getSelf = () => request({ api, path: `${BASE()}/` });
+const getAccount = () => request({ api, path: `${BASE()}/account` });
+const listCalls = ({ direction, offset = 0, size = 20, order = 'DESC' } = {}) => request({ api, path: `${BASE()}/calls`, query: { direction, offset, size, order } });
+const getCall = (id) => request({ api, path: `${BASE()}/calls/${encodeURIComponent(id)}` });
 const listEvents = ({ fromDate, toDate, offset = 0, size = 100, order = 'ASC' } = {}) =>
-  request({ api, path: `${BASE}/events`, query: { types: 'CALL', fromDate, toDate, offset, size, order } });
-const listWebhooks = () => request({ api, path: `${BASE}/webhooks` });
+  request({ api, path: `${BASE()}/events`, query: { types: 'CALL', fromDate, toDate, offset, size, order } });
+const listWebhooks = () => request({ api, path: `${BASE()}/webhooks` });
 const createWebhook = ({ url, signingKey }) => request({
-  api, method: 'POST', path: `${BASE}/webhooks`, idempotent: false,
+  api, method: 'POST', path: `${BASE()}/webhooks`, idempotent: false,
   body: { url, events: ['CALL'], signingAlgo: signingKey ? 'HMAC_SHA256' : 'NONE', ...(signingKey ? { signingKey } : {}), metadataPolicy: 'NONE' },
 });
-const renewWebhook = (id) => request({ api, method: 'PUT', path: `${BASE}/webhooks/${encodeURIComponent(id)}/renew`, idempotent: false });
-const deleteWebhook = (id) => request({ api, method: 'DELETE', path: `${BASE}/webhooks/${encodeURIComponent(id)}`, idempotent: true });
+const renewWebhook = (id) => request({ api, method: 'PUT', path: `${BASE()}/webhooks/${encodeURIComponent(id)}/renew`, idempotent: false });
+const deleteWebhook = (id) => request({ api, method: 'DELETE', path: `${BASE()}/webhooks/${encodeURIComponent(id)}`, idempotent: true });
 
 const STATE_MAP = {
   INITIALIZING: 'initiating', RINGING: 'ringing', ACTIVE: 'connected', ANSWERED: 'connected', HELD: 'on_hold', REMOTE_HELD: 'on_hold',

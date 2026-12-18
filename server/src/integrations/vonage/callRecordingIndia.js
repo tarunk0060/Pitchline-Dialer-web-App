@@ -13,19 +13,19 @@
 const config = require('../../config');
 const { request, embeddedList } = require('./httpClient');
 
-const BASE = '/t/vbc.prod/call_recording_india/api';
+const BASE = () => `${config.vonage.apiEndpoints?.callRecordingIndia || 'https://api.auth.prod.vonagenetworks.net/t/vbc.prod/call_recording_india/v1'}/api`;
 const api = 'call_recording_india';
 const acct = () => encodeURIComponent(config.vonage.accountId);
 const iso = (d) => (d ? new Date(d).toISOString().replace(/\.\d{3}Z$/, 'Z') : undefined);
 
 function listCompanyRecordings({ start, end, extension, callId, direction, page = 1, pageSize = 100, order = 'start:DESC' } = {}) {
   return request({
-    api, path: `${BASE}/accounts/${acct()}/company_call_recordings`,
+    api, path: `${BASE()}/accounts/${acct()}/company_call_recordings`,
     query: { 'start:gte': iso(start), 'start:lte': iso(end), extension, call_id: callId, call_direction: direction, page, page_size: pageSize, order },
   });
 }
-const getCompanyRecording = (id) => request({ api, path: `${BASE}/accounts/${acct()}/company_call_recordings/${encodeURIComponent(id)}` });
-const downloadAudio = ({ recordingId }) => request({ api, path: `${BASE}/audio/recording/${encodeURIComponent(recordingId)}`, responseType: 'buffer', timeoutMs: 60000 });
+const getCompanyRecording = (id) => request({ api, path: `${BASE()}/accounts/${acct()}/company_call_recordings/${encodeURIComponent(id)}` });
+const downloadAudio = ({ recordingId }) => request({ api, path: `${BASE()}/audio/recording/${encodeURIComponent(recordingId)}`, responseType: 'buffer', timeoutMs: 60000 });
 const healthCheck = async () => { await listCompanyRecordings({ pageSize: 1 }); return { ok: true }; };
 const extractRecordings = (payload) => embeddedList(payload, ['recordings', 'data']);
 

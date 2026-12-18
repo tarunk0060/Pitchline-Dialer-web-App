@@ -1,9 +1,9 @@
 import { ResponsiveContainer, LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, CartesianGrid, PieChart, Pie, Cell } from 'recharts';
 import { EmptyState } from './ui';
 
-/* Pitchline chart palette: navy, orange, green and the supporting status colours. */
-export const PALETTE = ['#13203A', '#E8590C', '#15803D', '#B91C1C', '#4B5563', '#F97316', '#C2410C', '#9AA7BF', '#E5E7EB', '#13203A'];
-export const APPLE = { blue: '#13203A', green: '#15803D', orange: '#E8590C', red: '#B91C1C', teal: '#4B5563', purple: '#13203A', pink: '#F97316', indigo: '#13203A', gray: '#9AA7BF' };
+/* Pitchline chart palette: blues with supporting status colours. */
+export const PALETTE = ['#2563EB', '#13203A', '#15803D', '#B91C1C', '#4B5563', '#3B82F6', '#1D4ED8', '#9AA7BF', '#E5E7EB', '#2563EB'];
+export const APPLE = { blue: '#2563EB', green: '#15803D', red: '#B91C1C', teal: '#4B5563', purple: '#13203A', indigo: '#1D4ED8', gray: '#9AA7BF' };
 
 /* Health / Stocks look: no axis lines, faint horizontal grid only, rounded marks, frosted tooltip */
 const axis = { fontSize: 11, fill: '#8e8e93' };

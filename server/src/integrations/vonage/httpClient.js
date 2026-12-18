@@ -34,9 +34,14 @@ function classify(status) {
 /** Only allow attaching the bearer token to the configured Vonage API host (prevents token leakage via URLs in payloads). */
 function assertTrustedUrl(url) {
   const u = new URL(url);
-  const trusted = new URL(config.vonage.apiBaseUrl);
+  const trustedHosts = new Set([
+    new URL(config.vonage.apiBaseUrl).host,
+    ...Object.values(config.vonage.apiEndpoints || {}).map((endpoint) => {
+      try { return new URL(endpoint).host; } catch { return null; }
+    }).filter(Boolean),
+  ]);
   if (u.protocol !== 'https:' && !config.isTest) throw new VonageApiError({ api: 'http', status: 0, code: 'untrusted_url', message: 'Refusing to call a non-HTTPS Vonage URL' });
-  if (u.host !== trusted.host) throw new VonageApiError({ api: 'http', status: 0, code: 'untrusted_url', message: `Refusing to send credentials to untrusted host ${u.host}` });
+  if (!trustedHosts.has(u.host)) throw new VonageApiError({ api: 'http', status: 0, code: 'untrusted_url', message: `Refusing to send credentials to untrusted host ${u.host}` });
   return u;
 }
 

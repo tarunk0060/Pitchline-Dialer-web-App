@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Phone, PhoneOff, PhoneIncoming, PhoneOutgoing, Mic, MicOff, Pause, Play, ArrowRightLeft, Grid3x3, X, Minimize2, Delete, RotateCcw, Disc3, Maximize2, Search, Headphones } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Phone, PhoneOff, PhoneIncoming, PhoneOutgoing, Mic, MicOff, Pause, Play, ArrowRightLeft, Grid3x3, X, Minimize2, Delete, RotateCcw, Disc3, Search, Headphones } from 'lucide-react';
 import api, { errorMessage } from '../services/api';
 import { useCall } from '../context/CallContext';
 import { useAuth } from '../context/AuthContext';
@@ -91,7 +91,6 @@ const DIAL_TABS = [['keypad', 'Keypad'], ['search', 'Contacts'], ['recent', 'Rec
 export function GlobalDialer() {
   const { activeCall, dial, dialing, capabilities, undisposed } = useCall();
   const { can, user } = useAuth();
-  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [country, setCountry] = useState((user && user.preferences && user.preferences.defaultCountry) || 'IN');
   const [number, setNumber] = useState('');
@@ -128,10 +127,7 @@ export function GlobalDialer() {
     <div className="glass-strong fixed bottom-6 right-6 z-40 w-[340px] max-w-[calc(100vw-2rem)] origin-bottom-right animate-sheet-in overflow-hidden rounded-[26px] shadow-sheet dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),0_30px_80px_-10px_rgba(0,0,0,0.8)]" role="region" aria-label="Dialer">
       <div className="flex items-center justify-between px-4 pb-1 pt-3.5">
         <div className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.015em]">{activeCall ? 'Call' : 'Phone'} {capabilities && capabilities.demo && <Badge tone="amber">Mock</Badge>}</div>
-        <div className="flex gap-0.5">
-          <button className={iconBtn} title="Open dialer page" onClick={() => navigate('/dialer')} aria-label="Open dialer page"><Maximize2 size={14} /></button>
-          <button className={iconBtn} onClick={() => setOpen(false)} aria-label="Minimise dialer"><Minimize2 size={14} /></button>
-        </div>
+        <button className={iconBtn} onClick={() => setOpen(false)} aria-label="Minimise dialer"><Minimize2 size={14} /></button>
       </div>
       {activeCall ? (
         <div className="space-y-5 px-5 pb-5 pt-2">
