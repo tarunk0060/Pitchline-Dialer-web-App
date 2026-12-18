@@ -30,12 +30,12 @@ export function Avatar({ name = '', size = 32, className = '', tint }) {
   return <span className={`inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold text-white ${className}`} style={{ width: size, height: size, fontSize: size * 0.4, background: bg, letterSpacing: '0.01em' }} aria-hidden>{initials}</span>;
 }
 
-export function Card({ title, actions, children, className = '', bodyClass = 'p-5' }) {
+export function Card({ title, actions, children, className = '', bodyClass = 'p-4' }) {
   return (
     <section className={`card ${className}`}>
       {(title || actions) && (
-        <header className="flex min-h-[52px] items-center justify-between gap-2 border-b px-5 py-3 hairline">
-          <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-slate-900 dark:text-white">{title}</h2>
+        <header className="flex min-h-11 items-center justify-between gap-2 border-b px-4 py-2 hairline">
+          <h2 className="text-[14px] font-semibold tracking-[-0.015em] text-slate-900 dark:text-white">{title}</h2>
           <div className="flex items-center gap-2 text-[13px]">{actions}</div>
         </header>
       )}
@@ -133,7 +133,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }) {
   const width = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl' }[size];
   return (
     <div className="fixed inset-0 z-50 flex animate-fade-in items-start justify-center overflow-y-auto bg-black/25 p-4 pt-[8vh] backdrop-blur-[6px] dark:bg-black/50" onMouseDown={(e) => { if (e.target === e.currentTarget && onClose) onClose(); }}>
-      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={`w-full ${width} animate-sheet-in overflow-hidden rounded-[20px] bg-white shadow-sheet outline-none dark:bg-[#1c1c1e] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),0_30px_80px_-10px_rgba(0,0,0,0.8)]`}>
+      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={`modal-panel w-full ${width} animate-sheet-in overflow-hidden rounded-[16px] outline-none`}>
         <div className="flex items-center justify-between gap-3 px-6 pb-2 pt-5">
           <h2 className="text-[19px] font-semibold tracking-[-0.02em]">{title}</h2>
           {onClose && <button className="flex h-7 w-7 items-center justify-center rounded-full bg-black/[0.05] text-slate-500 transition-colors hover:bg-black/[0.09] hover:text-slate-700 dark:bg-white/[0.1] dark:text-slate-400 dark:hover:bg-white/[0.15]" onClick={onClose} aria-label="Close"><X size={15} strokeWidth={2.4} /></button>}

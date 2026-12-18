@@ -12,7 +12,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        slate: { 50: '#F6F7F9', 100: '#F0F2F5', 200: '#E5E7EB', 300: '#D1D5DB', 400: '#9AA7BF', 500: '#4B5563', 600: '#374151', 700: '#2A3448', 800: '#232323', 900: '#1c1c1e', 950: '#000000' },
+        slate: { 50: '#F6F7F9', 100: '#F0F2F5', 200: '#E5E7EB', 300: '#D1D5DB', 400: '#9AA7BF', 500: '#4B5563', 600: '#374151', 700: '#2A3448', 800: '#232323', 900: '#1c1c1e', 950: '#17181a' },
         brand: { 50: '#EFF6FF', 100: '#DBEAFE', 200: '#BFDBFE', 300: '#93C5FD', 400: '#60A5FA', 500: '#2563EB', 600: '#1D4ED8', 700: '#1E40AF', 800: '#1E3A8A', 900: '#172554', 950: '#0B1220' },
         green: { 50: '#EDF8F1', 100: '#D8F0DE', 200: '#B1E1BF', 300: '#86D59C', 400: '#4ADE80', 500: '#15803D', 600: '#166534', 700: '#14532D', 800: '#166534', 900: '#14532D', 950: '#052E16' },
         red: { 50: '#FEF2F2', 100: '#FEE2E2', 200: '#FECACA', 300: '#FCA5A5', 400: '#F87171', 500: '#EF4444', 600: '#B91C1C', 700: '#991B1B', 800: '#7F1D1D', 900: '#450A0A', 950: '#2A0505' },
@@ -27,9 +27,9 @@ export default {
       borderRadius: { '4xl': '2rem' },
       boxShadow: {
         // Soft, layered shadows plus a hairline edge
-        card: '0 0 0 0.5px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04), 0 2px 8px rgba(0,0,0,0.03)',
-        pop: '0 0 0 0.5px rgba(0,0,0,0.08), 0 10px 30px -5px rgba(0,0,0,0.18), 0 4px 10px -4px rgba(0,0,0,0.08)',
-        sheet: '0 0 0 0.5px rgba(0,0,0,0.1), 0 30px 80px -10px rgba(0,0,0,0.35)',
+        card: '0 1px 3px rgba(28,28,30,0.035)',
+        pop: '0 8px 24px -8px rgba(0,0,0,0.2)',
+        sheet: '0 16px 48px -16px rgba(0,0,0,0.28)',
       },
       transitionTimingFunction: { apple: 'cubic-bezier(0.25, 0.1, 0.25, 1)', spring: 'cubic-bezier(0.32, 0.72, 0, 1)' },
       keyframes: {
@@ -42,10 +42,10 @@ export default {
       },
       animation: {
         'pop-in': 'pop-in 180ms cubic-bezier(0.32, 0.72, 0, 1)',
-        'sheet-in': 'sheet-in 320ms cubic-bezier(0.32, 0.72, 0, 1)',
+        'sheet-in': 'sheet-in 280ms cubic-bezier(0.32, 0.72, 0, 1)',
         'fade-in': 'fade-in 200ms ease-out',
-        'drop-in': 'drop-in 420ms cubic-bezier(0.32, 0.72, 0, 1)',
-        'rise-in': 'rise-in 420ms cubic-bezier(0.32, 0.72, 0, 1)',
+        'drop-in': 'drop-in 280ms cubic-bezier(0.32, 0.72, 0, 1)',
+        'rise-in': 'rise-in 240ms cubic-bezier(0.32, 0.72, 0, 1)',
         ring: 'ring 1.4s ease-in-out infinite',
       },
     },
